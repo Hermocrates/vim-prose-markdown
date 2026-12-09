@@ -1,5 +1,5 @@
 " vim-prose-markdown - Structural folding and writing tools for long-form Markdown
-" Maintainer: Jean-Philippe Ayanidès <jean.philippe.ayanides at gmail dot com>
+" Maintainer: Hermocrates <56252772+Hermocrates@users.noreply.github.com>
 " License: MIT
 
 if exists('g:loaded_prose_markdown')
