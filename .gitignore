@@ -1,4 +1,4 @@
 .view/
 *.folds
-doc/tags
+doc/tags*
 test/.view/
