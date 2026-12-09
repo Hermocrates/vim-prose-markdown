@@ -5,14 +5,21 @@ CONTENTS                                             *prose-markdown-contents*
 
   1. Introduction ............................ |prose-markdown-intro|
   2. Commands ................................ |prose-markdown-commands|
-  3. Configuration ........................... |prose-markdown-config|
+  3. Mappings ................................ |prose-markdown-mappings|
+  4. Configuration ........................... |prose-markdown-config|
+  5. Statusline Helpers ...................... |prose-markdown-statusline|
 
 ==============================================================================
 1. INTRODUCTION                                         *prose-markdown-intro*
 
-|vim-prose-markdown| provides fast O(N) structural folding and external-edit
-resilient fold persistence tailored for long-form and literary Markdown
-writing.
+|vim-prose-markdown| is a pure Vimscript plugin designed for long-form,
+technical, and literary Markdown writing in Vim. It provides:
+
+- Fast O(N) structural folding for headings, fenced code blocks, nested
+  sub-lists, and long single-line paragraphs.
+- External-edit resilient fold persistence stored in `.view/<filename>.folds`.
+- Smart inline wrapping and toggling for compound words and visual selections.
+- Predictive Unicode math input mode for lightweight prose formulas.
 
 ==============================================================================
 2. COMMANDS                                          *prose-markdown-commands*
@@ -23,8 +30,48 @@ writing.
     folds. Triggered automatically on |TextChanged|, |InsertLeave|, and
     |VimResized|.
 
+                                                               *:MdMathToggle*
+:MdMathToggle
+    Toggle predictive Unicode math input mode in the current Markdown buffer.
+
+                                                                   *:MdMathOn*
+:MdMathOn
+    Enable predictive Unicode math input mode in the current Markdown buffer.
+
+                                                                  *:MdMathOff*
+:MdMathOff
+    Disable predictive Unicode math input mode in the current Markdown buffer.
+
 ==============================================================================
-3. CONFIGURATION                                       *prose-markdown-config*
+3. MAPPINGS                                          *prose-markdown-mappings*
+
+Inline Wrapping & Toggling (Normal and Visual modes):
+  <Leader>b   Toggle bold (`**...**`)
+  <Leader>i   Toggle italic (`*...*`)
+  <Leader>s   Toggle strikethrough (`~~...~~`)
+  <Leader>c   Toggle inline code (`` `...` ``)
+  <Leader>k   Toggle HTML comment (`<!-- ... -->`)
+  <Leader>(   Toggle parentheses (`(...)`)
+  <Leader>[   Toggle brackets (`[...]`)
+  <Leader>g   Toggle French guillemets (`«\u00a0...\u00a0»`)
+  <Leader>m   Toggle inline math (`$...$`) when math mode toggle uses another key
+  <Leader>M   Toggle display math (`$$...$$`)
+
+Predictive Unicode Math Input Mode:
+  <Leader>m   Toggle Unicode math mode in Normal mode
+  <C-g>m      Toggle Unicode math mode in Insert mode
+
+While Unicode math mode is active in Insert mode:
+  <Tab>       Confirm and insert the symbol if only 1 candidate remains, or
+              cycle forward through popup matches
+  <S-Tab>     Cycle backward through popup matches
+  <CR>        Confirm the highlighted popup candidate without inserting a
+              newline
+
+==============================================================================
+4. CONFIGURATION                                       *prose-markdown-config*
+
+Structural Folding ~
 
                                               *'g:prose_markdown_fold_enabled'*
 g:prose_markdown_fold_enabled (default: 1)
@@ -42,5 +89,61 @@ g:prose_markdown_fold_dir (default: '.view')
                                                       *'g:prose_markdown_lang'*
 g:prose_markdown_lang (default: 'fr' if |v:lang| starts with 'fr', else 'en')
     Language used in the right-aligned fold badge (`'en'` or `'fr'`).
+
+Inline Wrapping & Toggling ~
+
+                                              *'g:prose_markdown_wrap_enabled'*
+g:prose_markdown_wrap_enabled (default: 1)
+    Enable (1) or disable (0) inline wrap and toggle mappings in Markdown
+    buffers.
+
+                                           *'g:prose_markdown_word_connectors'*
+g:prose_markdown_word_connectors (default: '-_.:')
+    Characters treated as internal connectors binding compound words when
+    wrapping in Normal mode. Never matched at word boundaries.
+
+                                              *'g:prose_markdown_wrap_formats'*
+g:prose_markdown_wrap_formats (default: {})
+    Dictionary merged with default wrap formats. Each entry maps a format name
+    to a dictionary with keys `open`, `close`, `lhs` (Normal/Visual mapping),
+    and `ilhs` (Insert mapping). Set `lhs` or `ilhs` to `''` to disable.
+
+Predictive Unicode Math Input Mode ~
+
+                                              *'g:prose_markdown_math_enabled'*
+g:prose_markdown_math_enabled (default: 1)
+    Enable (1) or disable (0) predictive Unicode math mode setup in Markdown
+    buffers.
+
+                                           *'g:prose_markdown_math_toggle_key'*
+g:prose_markdown_math_toggle_key (default: '<Leader>m')
+    Normal-mode keybinding to toggle predictive Unicode math mode. Set to `''`
+    to disable.
+
+                                          *'g:prose_markdown_math_toggle_ikey'*
+g:prose_markdown_math_toggle_ikey (default: '<C-g>m')
+    Insert-mode keybinding to toggle predictive Unicode math mode. Set to `''`
+    to disable.
+
+                                              *'g:prose_markdown_math_symbols'*
+g:prose_markdown_math_symbols (default: {})
+    Dictionary merged with built-in math symbol triggers. Map a trigger phrase
+    to a replacement string, a dictionary `{'word': ..., 'menu': ...,
+    'tight_left': 0|1}`, or `''` to disable a default trigger. When
+    `tight_left` is 1, a single separating space after a left operand is
+    removed upon confirmation (e.g. `x` + `dans` -> `x∈`).
+
+==============================================================================
+5. STATUSLINE HELPERS                              *prose-markdown-statusline*
+
+                                    *prose_markdown#math_unicode#statusline()*
+prose_markdown#math_unicode#statusline()
+    Returns `'[MATH]'` when predictive Unicode math mode is active in the
+    current buffer, or `''` otherwise.
+
+                                     *prose_markdown#math_unicode#is_active()*
+prose_markdown#math_unicode#is_active()
+    Returns `1` when predictive Unicode math mode is active in the current
+    buffer, or `0` otherwise.
 
 vim:tw=78:ts=8:ft=help:norl:

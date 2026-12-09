@@ -32,3 +32,22 @@ augroup ProseMarkdownFolds
   autocmd FileChangedShellPost *.md call prose_markdown#restore_folds()
   autocmd TextChanged,InsertLeave,VimResized *.md call prose_markdown#refresh_folds()
 augroup END
+
+" Enable/disable predictive Unicode math mode setup in Markdown buffers
+if !exists('g:prose_markdown_math_enabled')
+  let g:prose_markdown_math_enabled = 1
+endif
+
+" Toggle keybindings for Unicode math mode (set to '' to disable)
+if !exists('g:prose_markdown_math_toggle_key')
+  let g:prose_markdown_math_toggle_key = '<Leader>m'
+endif
+
+if !exists('g:prose_markdown_math_toggle_ikey')
+  let g:prose_markdown_math_toggle_ikey = '<C-g>m'
+endif
+
+" Custom symbol additions, overrides, or removals (empty string disables a trigger)
+if !exists('g:prose_markdown_math_symbols')
+  let g:prose_markdown_math_symbols = {}
+endif

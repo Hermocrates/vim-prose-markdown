@@ -11,3 +11,7 @@ endif
 if get(g:, 'prose_markdown_wrap_enabled', 1)
   call prose_markdown#wrap#setup_mappings()
 endif
+
+if get(g:, 'prose_markdown_math_enabled', 1)
+  call prose_markdown#math_unicode#setup_buffer()
+endif

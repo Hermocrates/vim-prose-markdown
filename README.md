@@ -1,10 +1,12 @@
 # vim-prose-markdown
 
-A lightweight, pure Vimscript plugin designed for long-form and literary Markdown writing in Vim.
+*[Version française](README.fr.md)*
+
+A lightweight, pure Vimscript plugin designed for long-form, technical, and literary Markdown writing in Vim.
 
 ## License
 
-MIT License (see LICENSE).
+MIT License (see `LICENSE`).
 
 ## Features
 
@@ -13,17 +15,28 @@ MIT License (see LICENSE).
 - **Clean right-aligned fold display**: left-aligns the folded line text with a right-aligned `[lines, level]` badge (`en` and `fr` localization supported).
 - **Live recalculation**: automatically realigns folds on structural edits or via `:MdFoldRefresh`.
 - **Smart inline wrapping & toggling**: wraps or unwraps compound words (e.g. `cloche-pied`, `config.yaml`, `std::vector`) and visual selections (single-line or multi-line) without modifying `iskeyword` or clobbering the default register `"`, while preserving exact cursor position.
+- **Predictive Unicode math input mode**: buffer-local toggleable mode (`:MdMathToggle`) that converts French mathematical words and multi-word phrases into Unicode symbols (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, Greek and Hebrew letters, operators, relations) via a non-intrusive predictive popup, with instant `<Tab>` confirmation and automatic left-space stripping for binary/postfix operators.
 
 ## Installation (Vundle)
 
 ```vim
-Plugin 'hermocrates/vim-prose-markdown.git'
+Plugin 'hermocrates/vim-prose-markdown'
 ```
+
 Then run `:PluginInstall`.
+
+## Commands
+
+| Command | Description |
+| :--- | :--- |
+| `:MdFoldRefresh` | Recompute the buffer fold tree immediately while preserving currently open folds. |
+| `:MdMathToggle` | Toggle predictive Unicode math input mode in the current buffer. |
+| `:MdMathOn` | Enable predictive Unicode math input mode in the current buffer. |
+| `:MdMathOff` | Disable predictive Unicode math input mode in the current buffer. |
 
 ## Configuration
 
-### Structural Folding
+### 1. Structural Folding
 
 ```vim
 " Enable/disable folding (default: 1)
@@ -39,7 +52,7 @@ let g:prose_markdown_fold_dir = '.view'
 let g:prose_markdown_lang = 'fr'
 ```
 
-### Inline Wrapping & Toggling
+### 2. Inline Wrapping & Toggling
 
 ```vim
 " Enable/disable inline wrap/toggle mappings in Markdown buffers (default: 1)
@@ -79,16 +92,72 @@ By default, mappings are active in **Normal** and **Visual** modes (`lhs`). Inse
 - **Disable a default mapping**: set `lhs` (or `ilhs`) to `''`.
 - **Add a custom format**: define a new entry with `open`, `close`, `lhs`, and `ilhs`.
 
-Example in `~/.vim/vimrc`:
-
 ```vim
 let g:prose_markdown_wrap_formats = {
       \ 'bold':       {'lhs': '<Esc>b', 'ilhs': '<Esc>b'},
       \ 'italic':     {'lhs': '<Esc>i', 'ilhs': '<Esc>i'},
       \ 'guillemets': {'lhs': '«»', 'ilhs': '«»'},
+      \ 'math':       {'lhs': '<Leader>$'},
       \ 'math_block': {'lhs': ''},
       \ 'kbd':        {'open': '<kbd>', 'close': '</kbd>', 'lhs': '<Leader>K', 'ilhs': ''},
       \ }
+```
+
+### 3. Predictive Unicode Math Input Mode
+
+```vim
+" Enable/disable predictive Unicode math mode setup in Markdown buffers (default: 1)
+let g:prose_markdown_math_enabled = 1
+
+" Normal-mode toggle mapping (default: '<Leader>m'; set to '' to disable)
+let g:prose_markdown_math_toggle_key = '<Leader>m'
+
+" Insert-mode toggle mapping (default: '<C-g>m'; set to '' to disable)
+let g:prose_markdown_math_toggle_ikey = '<C-g>m'
+
+" Add, override, or disable math symbol triggers (default: {})
+let g:prose_markdown_math_symbols = {}
+```
+
+*(Note: By default, `g:prose_markdown_math_toggle_key` also uses `<Leader>m` in Normal mode. If you use both the inline `$...$` wrapper and Unicode math mode, remap one of them—for example `let g:prose_markdown_math_toggle_key = '<Leader>u'` or `'math': {'lhs': '<Leader>$'}`.)*
+
+#### How the Predictive Popup Works
+
+- **Trigger thresholds**:
+  - Single uppercase set letters (`R`, `Z`, `N`, `Q`, `C`, `P`, `K`) trigger on **1 character** (`ℝ`, `ℤ`, `ℕ`, `ℚ`, `ℂ`, `ℙ`, `𝕂`).
+  - All other triggers (lowercase words, capitalized Greek letters such as `Sigma` → `Σ`, and multi-word phrases up to 4 words such as `il existe un unique` → `∃!`) activate starting at **2 characters**. Single lowercase letters (`x`, `y`, `n`) never open the popup.
+  - French accents are normalized automatically (`integrale` and `intégrale` both match `∫`).
+- **Popup navigation (while math mode is active)**:
+  - `<Tab>`: immediately confirms and inserts the symbol if only **1 match** remains; otherwise cycles forward through candidates.
+  - `<S-Tab>`: cycles backward through candidates.
+  - `<CR>`: confirms the highlighted candidate without inserting a newline.
+- **Automatic spacing (`tight_left`)**:
+  - Binary operators, relations, set membership, and postfix symbols (`∈`, `∉`, `⊂`, `×`, `⋅`, `∘`, `>0`, `≤`, `≥`, `≠`, `→`, `↦`, `′`, etc.) automatically remove a single separating space after a left operand upon confirmation (e.g. typing `x` + `dans` + `<Tab>` produces `x∈`; typing `ε` + `positif` + `<Tab>` produces `ε>0`).
+  - Prefix symbols (`∀`, `∃`, `:`, Greek letters, `∫`, `∇`, etc.) preserve preceding whitespace.
+
+#### Customizing Symbols (`g:prose_markdown_math_symbols`)
+
+`g:prose_markdown_math_symbols` is merged with the built-in dictionary:
+
+- **Override a built-in symbol**: map its trigger to a new string or dictionary (`{'word': ..., 'menu': ..., 'tight_left': 0|1}`).
+- **Disable a built-in trigger**: map it to `''`.
+- **Add a custom trigger**: define a new key with a string or dictionary.
+
+```vim
+let g:prose_markdown_math_symbols = {
+      \ 'positif': '≥0',
+      \ 'et':      '',
+      \ 'dans':    {'word': '∈', 'tight_left': 0},
+      \ 'hbar':    {'word': 'ℏ', 'menu': '[phys]', 'tight_left': 0},
+      \ }
+```
+
+#### Statusline Integration
+
+Use `prose_markdown#math_unicode#statusline()` in your `'statusline'` to display `[MATH]` whenever the mode is active in the current buffer:
+
+```vim
+set statusline+=%{prose_markdown#math_unicode#statusline()}
 ```
 
 ## Roadmap

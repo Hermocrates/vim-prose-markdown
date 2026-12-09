@@ -1,23 +1,30 @@
-*prose_markdown.frx*  Pliage structurel et outils d'écriture Markdown long
+*prose_markdown.frx*  Pliage structurel et outils d'écriture Markdown
 
 ==============================================================================
 SOMMAIRE                                             *prose-markdown-contents*
 
   1. Introduction ............................ |prose-markdown-intro|
   2. Commandes ............................... |prose-markdown-commands|
-  3. Formatage et bascule inline ............. |prose-markdown-wrap|
+  3. Raccourcis clavier ...................... |prose-markdown-mappings|
   4. Configuration ........................... |prose-markdown-config|
+  5. Barre d'état (statusline) ............... |prose-markdown-statusline|
 
 ==============================================================================
 1. INTRODUCTION                                         *prose-markdown-intro*
 
-|vim-prose-markdown| fournit un pliage structurel rapide en O(N), une
-persistance des plis résistante aux éditions externes, ainsi qu'un moteur de
-formatage inline avec bascule (toggle) conçu pour l'écriture longue et
-littéraire en Markdown.
+|vim-prose-markdown| est une extension écrite en Vimscript pur dédiée à
+l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
+
+- Un pliage structurel rapide en O(N) pour les titres, blocs de code,
+  sous-listes imbriquées et longs paragraphes d'une seule ligne logique.
+- Une persistance des plis résiliente aux éditions externes, enregistrée dans
+  `.view/<fichier>.folds`.
+- Une bascule (*toggle*) intelligente de formatage inline pour les mots
+  composés et les sélections visuelles.
+- Un mode de saisie mathématique Unicode prédictive pour la prose légère.
 
 ==============================================================================
-2. COMMANDES                                         *prose-markdown-commands*
+2. COMMANDES                                          *prose-markdown-commands*
 
                                                               *:MdFoldRefresh*
 :MdFoldRefresh
@@ -25,29 +32,51 @@ littéraire en Markdown.
     plis actuellement ouverts. Déclenchée automatiquement sur |TextChanged|,
     |InsertLeave| et |VimResized|.
 
+                                                               *:MdMathToggle*
+:MdMathToggle
+    Active ou désactive le mode de saisie mathématique Unicode prédictive
+    dans le buffer Markdown courant.
+
+                                                                   *:MdMathOn*
+:MdMathOn
+    Active le mode de saisie mathématique Unicode prédictive dans le buffer
+    Markdown courant.
+
+                                                                  *:MdMathOff*
+:MdMathOff
+    Désactive le mode de saisie mathématique Unicode prédictive dans le buffer
+    Markdown courant.
+
 ==============================================================================
-3. FORMATAGE ET BASCULE INLINE                           *prose-markdown-wrap*
+3. RACCOURCIS CLAVIER                                *prose-markdown-mappings*
 
-Le module de formatage encadre ou désencadre (bascule) le mot composé sous le
-curseur (modes Normal et Insertion) ou la sélection courante (mode Visuel,
-mono-ligne ou multi-lignes) sans modifier |'iskeyword'| ni écraser le registre
-par défaut `"` et en préservant la position exacte du curseur.
+Formatage et bascule inline (modes Normal et Visuel) :
+  <Leader>b   Basculer le gras (`**...**`)
+  <Leader>i   Basculer l'italique (`*...*`)
+  <Leader>s   Basculer le texte barré (`~~...~~`)
+  <Leader>c   Basculer le code inline (`` `...` ``)
+  <Leader>k   Basculer le commentaire HTML (`<!-- ... -->`)
+  <Leader>(   Basculer les parenthèses (`(...)`)
+  <Leader>[   Basculer les crochets (`[...]`)
+  <Leader>g   Basculer les guillemets français (`«\u00a0...\u00a0»`)
+  <Leader>m   Basculer les maths inline (`$...$`) si la bascule du mode
+              mathématique Unicode utilise un autre raccourci
+  <Leader>M   Basculer les maths en bloc (`$$...$$`)
 
-Formats et raccourcis par défaut :
-  Nom          Ouverture   Fermeture   lhs (Normal/Visuel)  ilhs (Insertion)
-  bold         **          **          <Leader>b            ''
-  italic       *           *           <Leader>i            ''
-  strike       ~~          ~~          <Leader>s            ''
-  code         `           `           <Leader>c            ''
-  comment      <!--        -->         <Leader>k            ''
-  parens       (           )           <Leader>(            ''
-  brackets     [           ]           <Leader>[            ''
-  guillemets   «\u00a0     \u00a0»     <Leader>g            ''
-  math         $           $           <Leader>m            ''
-  math_block   $$          $$          <Leader>M            ''
+Mode de saisie mathématique Unicode prédictive :
+  <Leader>m   Activer/désactiver le mode mathématique Unicode en mode Normal
+  <C-g>m      Activer/désactiver le mode mathématique Unicode en mode Insertion
+
+Lorsque le mode mathématique Unicode est actif en mode Insertion :
+  <Tab>       Valide et insère le symbole s'il ne reste qu'une seule
+              correspondance, sinon fait défiler les propositions vers le bas
+  <S-Tab>     Fait défiler les propositions vers le haut
+  <CR>        Valide la proposition sélectionnée sans insérer de saut de ligne
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
+
+Pliage structurel ~
 
                                               *'g:prose_markdown_fold_enabled'*
 g:prose_markdown_fold_enabled (défaut : 1)
@@ -56,7 +85,7 @@ g:prose_markdown_fold_enabled (défaut : 1)
 
                                               *'g:prose_markdown_fold_persist'*
 g:prose_markdown_fold_persist (défaut : 1)
-    Sauvegarde les signatures des plis ouverts entre les sessions dans un
+    Conserve les signatures des plis ouverts entre les sessions dans un
     fichier local `.folds`.
 
                                                   *'g:prose_markdown_fold_dir'*
@@ -66,33 +95,64 @@ g:prose_markdown_fold_dir (défaut : '.view')
 
                                                       *'g:prose_markdown_lang'*
 g:prose_markdown_lang (défaut : 'fr' si |v:lang| commence par 'fr', sinon 'en')
-    Langue utilisée dans le badge de pliage aligné à droite (`'en'` ou `'fr'`).
+    Langue utilisée dans le badge de pliage aligné à droite (`'fr'` ou `'en'`).
+
+Formatage et bascule inline ~
 
                                               *'g:prose_markdown_wrap_enabled'*
 g:prose_markdown_wrap_enabled (défaut : 1)
-    Active (1) ou désactive (0) les raccourcis de formatage inline dans les
-    buffers Markdown.
+    Active (1) ou désactive (0) les raccourcis de formatage et de bascule
+    inline dans les buffers Markdown.
 
                                            *'g:prose_markdown_word_connectors'*
 g:prose_markdown_word_connectors (défaut : '-_.:')
-    Caractères connecteurs internes liant les mots composés (ex. cloche-pied,
-    config.yaml, std::vector). Jamais reconnus en fin de mot (ex. un point
-    final n'est pas inclus).
+    Caractères considérés comme connecteurs internes reliant les mots composés
+    en mode Normal. Jamais reconnus aux extrémités d'un mot.
 
                                               *'g:prose_markdown_wrap_formats'*
 g:prose_markdown_wrap_formats (défaut : {})
-    Dictionnaire fusionné avec les formats par défaut. Permet de modifier un
-    raccourci (`lhs` ou `ilhs`), de le désactiver (`''`), ou d'ajouter un
-    format personnalisé (`open`, `close`, `lhs`, `ilhs`).
+    Dictionnaire fusionné avec les formats par défaut. Chaque entrée associe
+    un nom de format à un dictionnaire contenant `open`, `close`, `lhs`
+    (raccourci Normal/Visuel) et `ilhs` (raccourci Insertion). Affectez `''` à
+    `lhs` ou `ilhs` pour désactiver un raccourci.
 
-    Exemple dans `~/.vim/vimrc` : >
-      let g:prose_markdown_wrap_formats = {
-            \ 'bold':       {'lhs': '<Esc>b', 'ilhs': '<Esc>b'},
-            \ 'guillemets': {'lhs': '«»', 'ilhs': '«»'},
-            \ 'math_block': {'lhs': ''},
-            \ 'kbd':        {'open': '<kbd>', 'close': '</kbd>',
-            \                'lhs': '<Leader>K', 'ilhs': ''},
-            \ }
-<
+Mode de saisie mathématique Unicode prédictive ~
+
+                                              *'g:prose_markdown_math_enabled'*
+g:prose_markdown_math_enabled (défaut : 1)
+    Active (1) ou désactive (0) l'initialisation du mode de saisie
+    mathématique Unicode prédictive dans les buffers Markdown.
+
+                                           *'g:prose_markdown_math_toggle_key'*
+g:prose_markdown_math_toggle_key (défaut : '<Leader>m')
+    Raccourci en mode Normal pour activer/désactiver le mode mathématique
+    Unicode. Affectez `''` pour le désactiver.
+
+                                          *'g:prose_markdown_math_toggle_ikey'*
+g:prose_markdown_math_toggle_ikey (défaut : '<C-g>m')
+    Raccourci en mode Insertion pour activer/désactiver le mode mathématique
+    Unicode. Affectez `''` pour le désactiver.
+
+                                              *'g:prose_markdown_math_symbols'*
+g:prose_markdown_math_symbols (défaut : {})
+    Dictionnaire fusionné avec les déclencheurs intégrés. Associez une
+    locution déclencheuse à une chaîne de remplacement, à un dictionnaire
+    `{'word': ..., 'menu': ..., 'tight_left': 0|1}`, ou à `''` pour désactiver
+    un déclencheur par défaut. Lorsque `tight_left` vaut 1, l'espace
+    séparateur après une opérande à gauche est supprimé lors de la validation
+    (ex. `x` + `dans` -> `x∈`).
+
+==============================================================================
+5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*
+
+                                    *prose_markdown#math_unicode#statusline()*
+prose_markdown#math_unicode#statusline()
+    Retourne `'[MATH]'` lorsque le mode de saisie mathématique Unicode est
+    actif dans le buffer courant, ou `''` sinon.
+
+                                     *prose_markdown#math_unicode#is_active()*
+prose_markdown#math_unicode#is_active()
+    Retourne `1` lorsque le mode de saisie mathématique Unicode est actif dans
+    le buffer courant, ou `0` sinon.
 
 vim:tw=78:ts=8:ft=help:norl:

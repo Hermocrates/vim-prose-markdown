@@ -2,7 +2,7 @@
 
 *[English version](README.md)*
 
-Un plugin Vim léger, écrit en Vimscript pur, conçu pour l'écriture longue et littéraire en Markdown sous Vim.
+Une extension Vim légère, écrite en Vimscript pur, conçue pour l'écriture longue, technique et littéraire en Markdown sous Vim.
 
 ## Licence
 
@@ -10,28 +10,39 @@ Licence MIT (voir `LICENSE`).
 
 ## Fonctionnalités
 
-- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées et les longs paragraphes sur une seule ligne logique, sans dépendance externe.
-- **Persistance des plis résistante aux éditions externes** : enregistre les signatures des plis ouverts (titre complet ou 5 premiers mots d'un paragraphe) dans `.view/<fichier>.folds` au lieu de numéros de ligne fragiles — votre vue est préservée même après édition sur mobile ou dans un autre éditeur.
-- **Affichage épuré des plis aligné à droite** : aligne le texte de la ligne repliée à gauche avec un badge `[lignes, niveau]` aligné à droite (localisation `fr` et `en` intégrée).
-- **Recalcul en direct** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
+- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées et les longs paragraphes d'une seule ligne logique, sans dépendance externe.
+- **Persistance des plis résiliente aux éditions externes** : enregistre les signatures des plis ouverts (intitulé complet des titres ou 5 premiers mots d'un paragraphe) dans `.view/<fichier>.folds` plutôt que des numéros de ligne fragiles — votre vue est préservée même après une édition sur mobile ou via un éditeur externe.
+- **Affichage épuré aligné à droite** : ferre le texte de la ligne repliée tout à gauche avec un badge `[lignes, niveau]` aligné à droite (localisation `fr` et `en`).
+- **Recalcul dynamique** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
 - **Formatage et bascule (*toggle*) inline intelligents** : encadre ou désencadre les mots composés (ex. `cloche-pied`, `config.yaml`, `std::vector`) et les sélections visuelles (mono-ligne ou multi-lignes) sans modifier `iskeyword` ni écraser le registre par défaut `"`, tout en conservant la position exacte du curseur.
+- **Mode de saisie mathématique Unicode prédictive** : mode basculable par buffer (`:MdMathToggle`) qui convertit des mots et locutions mathématiques en français en symboles Unicode (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, lettres grecques et hébraïques, opérateurs, relations) via un menu prédictif non intrusif, avec validation instantanée par `<Tab>` et suppression automatique de l'espace précédent pour les opérateurs binaires et suffixes.
 
 ## Installation (Vundle)
 
 ```vim
-Plugin 'hermocrates/vim-prose-markdown.git'
+Plugin 'hermocrates/vim-prose-markdown'
 ```
-Lancez ensuite `:PluginInstall`.
+
+Puis exécutez `:PluginInstall`.
+
+## Commandes
+
+| Commande | Description |
+| :--- | :--- |
+| `:MdFoldRefresh` | Recalcule immédiatement l'arbre des plis du buffer tout en préservant les plis actuellement ouverts. |
+| `:MdMathToggle` | Active ou désactive le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
+| `:MdMathOn` | Active le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
+| `:MdMathOff` | Désactive le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
 
 ## Configuration
 
-### Pliage structurel
+### 1. Pliage structurel
 
 ```vim
-" Activer/désactiver le pliage automatique (défaut : 1)
+" Active/désactive le pliage (défaut : 1)
 let g:prose_markdown_fold_enabled = 1
 
-" Conserver l'état des plis ouverts entre les sessions (défaut : 1)
+" Conserve l'état des plis ouverts entre les sessions (défaut : 1)
 let g:prose_markdown_fold_persist = 1
 
 " Sous-répertoire local pour les fichiers .folds (défaut : '.view')
@@ -41,10 +52,10 @@ let g:prose_markdown_fold_dir = '.view'
 let g:prose_markdown_lang = 'fr'
 ```
 
-### Formatage et bascule inline
+### 2. Formatage et bascule inline
 
 ```vim
-" Activer/désactiver les raccourcis de formatage dans les buffers Markdown (défaut : 1)
+" Active/désactive les raccourcis de formatage inline dans les buffers Markdown (défaut : 1)
 let g:prose_markdown_wrap_enabled = 1
 
 " Connecteurs internes liant les mots composés (défaut : '-_.:')
@@ -52,13 +63,13 @@ let g:prose_markdown_wrap_enabled = 1
 " (ex. 'cloche-pied.' devient '**cloche-pied**.').
 let g:prose_markdown_word_connectors = '-_.:'
 
-" Surcharger les formats/raccourcis par défaut ou en ajouter (défaut : {})
+" Surcharge les formats/raccourcis par défaut ou en définit de nouveaux (défaut : {})
 let g:prose_markdown_wrap_formats = {}
 ```
 
 #### Formats et raccourcis par défaut
 
-Par défaut, les raccourcis sont actifs en modes **Normal** et **Visuel** (`lhs`). Les raccourcis en mode **Insertion** (`ilhs`) sont désactivés par défaut (`''`) afin d'éviter tout déclenchement involontaire pendant la frappe.
+Par défaut, les raccourcis sont actifs en modes **Normal** et **Visuel** (`lhs`). Les raccourcis en mode Insertion (`ilhs`) sont désactivés par défaut (`''`) pour éviter tout déclenchement intempestif pendant la frappe.
 
 | Nom du format | `open` | `close` | `lhs` par défaut (Normal / Visuel) | `ilhs` par défaut (Insertion) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -75,26 +86,82 @@ Par défaut, les raccourcis sont actifs en modes **Normal** et **Visuel** (`lhs`
 
 #### Surcharger les formats et raccourcis
 
-`g:prose_markdown_wrap_formats` est **fusionné** avec les réglages par défaut — il suffit de déclarer uniquement les clés que vous souhaitez modifier :
+`g:prose_markdown_wrap_formats` est **fusionné** avec les réglages par défaut — il suffit de déclarer les clés à modifier :
 
-- **Changer un raccourci** : redéfinissez `lhs` et/ou `ilhs`.
+- **Modifier un raccourci** : redéfinissez `lhs` et/ou `ilhs`.
 - **Désactiver un raccourci par défaut** : affectez `''` à `lhs` (ou `ilhs`).
-- **Ajouter un format personnalisé** : créez une nouvelle entrée avec `open`, `close`, `lhs` et `ilhs`.
-
-Exemple dans `~/.vim/vimrc` :
+- **Ajouter un format personnalisé** : définissez une nouvelle entrée avec `open`, `close`, `lhs` et `ilhs`.
 
 ```vim
 let g:prose_markdown_wrap_formats = {
       \ 'bold':       {'lhs': '<Esc>b', 'ilhs': '<Esc>b'},
       \ 'italic':     {'lhs': '<Esc>i', 'ilhs': '<Esc>i'},
       \ 'guillemets': {'lhs': '«»', 'ilhs': '«»'},
+      \ 'math':       {'lhs': '<Leader>$'},
       \ 'math_block': {'lhs': ''},
       \ 'kbd':        {'open': '<kbd>', 'close': '</kbd>', 'lhs': '<Leader>K', 'ilhs': ''},
       \ }
+```
+
+### 3. Mode de saisie mathématique Unicode prédictive
+
+```vim
+" Active/désactive le mode mathématique Unicode dans les buffers Markdown (défaut : 1)
+let g:prose_markdown_math_enabled = 1
+
+" Raccourci de bascule en mode Normal (défaut : '<Leader>m' ; '' pour désactiver)
+let g:prose_markdown_math_toggle_key = '<Leader>m'
+
+" Raccourci de bascule en mode Insertion (défaut : '<C-g>m' ; '' pour désactiver)
+let g:prose_markdown_math_toggle_ikey = '<C-g>m'
+
+" Ajoute, surcharge ou désactive des déclencheurs de symboles (défaut : {})
+let g:prose_markdown_math_symbols = {}
+```
+
+*(Remarque : par défaut, `g:prose_markdown_math_toggle_key` utilise aussi `<Leader>m` en mode Normal. Si vous utilisez conjointement le formatage inline `$...$` et le mode mathématique Unicode, modifiez l'un des deux — par exemple `let g:prose_markdown_math_toggle_key = '<Leader>u'` ou `'math': {'lhs': '<Leader>$'}`.)*
+
+#### Fonctionnement du popup prédictif
+
+- **Seuils de déclenchement** :
+  - Les majuscules isolées des ensembles (`R`, `Z`, `N`, `Q`, `C`, `P`, `K`) déclenchent le popup dès **1 caractère** (`ℝ`, `ℤ`, `ℕ`, `ℚ`, `ℂ`, `ℙ`, `𝕂`).
+  - Tous les autres déclencheurs (mots en minuscule, lettres grecques capitales comme `Sigma` → `Σ`, locutions multi-mots jusqu'à 4 mots comme `il existe un unique` → `∃!`) s'activent à partir de **2 caractères**. Les variables minuscules isolées (`x`, `y`, `n`) n'ouvrent jamais le popup.
+  - Les accents français sont normalisés automatiquement (`integrale` et `intégrale` proposent tous deux `∫`).
+- **Navigation dans le popup (lorsque le mode est actif)** :
+  - `<Tab>` : valide et insère immédiatement le symbole s'il ne reste qu'**une seule correspondance** ; sinon fait défiler les propositions vers le bas.
+  - `<S-Tab>` : fait défiler les propositions vers le haut.
+  - `<CR>` : valide la proposition sélectionnée sans insérer de saut de ligne.
+- **Gestion automatique des espaces (`tight_left`)** :
+  - Les opérateurs binaires, relations, symboles d'appartenance et suffixes (`∈`, `∉`, `⊂`, `×`, `⋅`, `∘`, `>0`, `≤`, `≥`, `≠`, `→`, `↦`, `′`, etc.) suppriment automatiquement l'espace séparateur après une opérande à gauche lors de la validation (ex. `x` + `dans` + `<Tab>` donne `x∈` ; `ε` + `positif` + `<Tab>` donne `ε>0`).
+  - Les symboles préfixes (`∀`, `∃`, `:`, lettres grecques, `∫`, `∇`, etc.) conservent l'espace précédent.
+
+#### Personnaliser les symboles (`g:prose_markdown_math_symbols`)
+
+`g:prose_markdown_math_symbols` est fusionné avec le dictionnaire intégré :
+
+- **Modifier un symbole existant** : associez son déclencheur à une chaîne ou un dictionnaire (`{'word': ..., 'menu': ..., 'tight_left': 0|1}`).
+- **Désactiver un déclencheur par défaut** : associez-le à `''`.
+- **Ajouter un déclencheur personnalisé** : créez une nouvelle entrée avec une chaîne ou un dictionnaire.
+
+```vim
+let g:prose_markdown_math_symbols = {
+      \ 'positif': '≥0',
+      \ 'et':      '',
+      \ 'dans':    {'word': '∈', 'tight_left': 0},
+      \ 'hbar':    {'word': 'ℏ', 'menu': '[phys]', 'tight_left': 0},
+      \ }
+```
+
+#### Intégration dans la barre d'état (`statusline`)
+
+Appelez `prose_markdown#math_unicode#statusline()` dans votre option `'statusline'` pour afficher `[MATH]` lorsque le mode est actif dans le buffer courant :
+
+```vim
+set statusline+=%{prose_markdown#math_unicode#statusline()}
 ```
 
 ## Feuille de route
 
 - Pliage des blocs de citation (`>`)
 - Navigation par ligne visuelle et aides à la typographie française
-- Détection des répétitions et recherche locale de synonymes MyThes
+- Radar de répétitions et recherche locale de synonymes MyThes
