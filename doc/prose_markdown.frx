@@ -1,0 +1,98 @@
+*prose_markdown.frx*  Pliage structurel et outils d'écriture Markdown long
+
+==============================================================================
+SOMMAIRE                                             *prose-markdown-contents*
+
+  1. Introduction ............................ |prose-markdown-intro|
+  2. Commandes ............................... |prose-markdown-commands|
+  3. Formatage et bascule inline ............. |prose-markdown-wrap|
+  4. Configuration ........................... |prose-markdown-config|
+
+==============================================================================
+1. INTRODUCTION                                         *prose-markdown-intro*
+
+|vim-prose-markdown| fournit un pliage structurel rapide en O(N), une
+persistance des plis résistante aux éditions externes, ainsi qu'un moteur de
+formatage inline avec bascule (toggle) conçu pour l'écriture longue et
+littéraire en Markdown.
+
+==============================================================================
+2. COMMANDES                                         *prose-markdown-commands*
+
+                                                              *:MdFoldRefresh*
+:MdFoldRefresh
+    Recalcule immédiatement l'arbre des plis du buffer tout en préservant les
+    plis actuellement ouverts. Déclenchée automatiquement sur |TextChanged|,
+    |InsertLeave| et |VimResized|.
+
+==============================================================================
+3. FORMATAGE ET BASCULE INLINE                           *prose-markdown-wrap*
+
+Le module de formatage encadre ou désencadre (bascule) le mot composé sous le
+curseur (modes Normal et Insertion) ou la sélection courante (mode Visuel,
+mono-ligne ou multi-lignes) sans modifier |'iskeyword'| ni écraser le registre
+par défaut `"` et en préservant la position exacte du curseur.
+
+Formats et raccourcis par défaut :
+  Nom          Ouverture   Fermeture   lhs (Normal/Visuel)  ilhs (Insertion)
+  bold         **          **          <Leader>b            ''
+  italic       *           *           <Leader>i            ''
+  strike       ~~          ~~          <Leader>s            ''
+  code         `           `           <Leader>c            ''
+  comment      <!--        -->         <Leader>k            ''
+  parens       (           )           <Leader>(            ''
+  brackets     [           ]           <Leader>[            ''
+  guillemets   «\u00a0     \u00a0»     <Leader>g            ''
+  math         $           $           <Leader>m            ''
+  math_block   $$          $$          <Leader>M            ''
+
+==============================================================================
+4. CONFIGURATION                                       *prose-markdown-config*
+
+                                              *'g:prose_markdown_fold_enabled'*
+g:prose_markdown_fold_enabled (défaut : 1)
+    Active (1) ou désactive (0) le pliage structurel automatique dans les
+    buffers Markdown.
+
+                                              *'g:prose_markdown_fold_persist'*
+g:prose_markdown_fold_persist (défaut : 1)
+    Sauvegarde les signatures des plis ouverts entre les sessions dans un
+    fichier local `.folds`.
+
+                                                  *'g:prose_markdown_fold_dir'*
+g:prose_markdown_fold_dir (défaut : '.view')
+    Sous-répertoire relatif au fichier édité où sont stockés les fichiers
+    d'état `.folds`.
+
+                                                      *'g:prose_markdown_lang'*
+g:prose_markdown_lang (défaut : 'fr' si |v:lang| commence par 'fr', sinon 'en')
+    Langue utilisée dans le badge de pliage aligné à droite (`'en'` ou `'fr'`).
+
+                                              *'g:prose_markdown_wrap_enabled'*
+g:prose_markdown_wrap_enabled (défaut : 1)
+    Active (1) ou désactive (0) les raccourcis de formatage inline dans les
+    buffers Markdown.
+
+                                           *'g:prose_markdown_word_connectors'*
+g:prose_markdown_word_connectors (défaut : '-_.:')
+    Caractères connecteurs internes liant les mots composés (ex. cloche-pied,
+    config.yaml, std::vector). Jamais reconnus en fin de mot (ex. un point
+    final n'est pas inclus).
+
+                                              *'g:prose_markdown_wrap_formats'*
+g:prose_markdown_wrap_formats (défaut : {})
+    Dictionnaire fusionné avec les formats par défaut. Permet de modifier un
+    raccourci (`lhs` ou `ilhs`), de le désactiver (`''`), ou d'ajouter un
+    format personnalisé (`open`, `close`, `lhs`, `ilhs`).
+
+    Exemple dans `~/.vim/vimrc` : >
+      let g:prose_markdown_wrap_formats = {
+            \ 'bold':       {'lhs': '<Esc>b', 'ilhs': '<Esc>b'},
+            \ 'guillemets': {'lhs': '«»', 'ilhs': '«»'},
+            \ 'math_block': {'lhs': ''},
+            \ 'kbd':        {'open': '<kbd>', 'close': '</kbd>',
+            \                'lhs': '<Leader>K', 'ilhs': ''},
+            \ }
+<
+
+vim:tw=78:ts=8:ft=help:norl:
