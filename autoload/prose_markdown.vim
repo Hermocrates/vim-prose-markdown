@@ -35,8 +35,8 @@ function! prose_markdown#compute_folds() abort
   let l:in_code = 0
   let l:gutter = (&number || &relativenumber ? max([&numberwidth, len(string(l:total)) + 1]) : 0) + &foldcolumn
   let l:max_width = winwidth(0) - l:gutter - 2
-  let l:step = &shiftwidth > 0 ? &shiftwidth : 2
-  let l:list_depth = 0
+  let l:list_re = '^\s*\([*+-]\|\d\+[.)]\)\s'
+  let l:list_stack = []
 
   let l:i = 0
   while l:i < l:total
@@ -65,7 +65,7 @@ function! prose_markdown#compute_folds() abort
 
     " 2. Markdown headings (#, ##, ###...)
     if l:line =~# '^#\+\s'
-      let l:list_depth = 0
+      let l:list_stack = []
       let l:header_lvl = len(matchstr(l:line, '^#\+'))
       let l:levels[l:i] = '>' . l:header_lvl
       let l:starts[l:i] = 1
@@ -74,22 +74,24 @@ function! prose_markdown#compute_folds() abort
     endif
 
     " 3. Nested lists: fold only sub-lists (indentation > parent item)
-    if l:line =~# '^\s*\([*+-]\Vert{}\d\+[.)]\)\s'
-      let l:curr_indent = len(matchstr(l:line, '^\s*'))
-      let l:next_is_list = (l:next =~# '^\s*\([*+-]\Vert{}\d\+[.)]\)\s')
-      let l:next_indent = l:next_is_list ? len(matchstr(l:next, '^\s*')) : -1
+    if l:line =~# l:list_re
+      let l:curr_indent = indent(l:i + 1)
+      let l:next_is_list = (l:next =~# l:list_re)
+      let l:next_indent = l:next_is_list ? indent(l:i + 2) : -1
 
       " Current item has a deeper child item right after it -> open fold
       if l:next_is_list && l:next_indent > l:curr_indent
         let l:levels[l:i] = 'a1'
         let l:starts[l:i] = 1
-        let l:list_depth += 1
+        call add(l:list_stack, l:curr_indent)
       " Inside a sub-list and next line unindents or exits the list -> close fold(s)
-      elseif l:list_depth > 0 && (!l:next_is_list || l:next_indent < l:curr_indent)
-        let l:drop = l:next_is_list ? max([1, (l:curr_indent - l:next_indent) / l:step]) : l:list_depth
-        let l:drop = min([l:drop, l:list_depth])
-        let l:levels[l:i] = 's' . l:drop
-        let l:list_depth -= l:drop
+      elseif !empty(l:list_stack) && (!l:next_is_list || l:next_indent < l:curr_indent)
+        let l:drop = 0
+        while !empty(l:list_stack) && (!l:next_is_list || l:list_stack[-1] >= l:next_indent)
+          call remove(l:list_stack, -1)
+          let l:drop += 1
+        endwhile
+        let l:levels[l:i] = l:drop > 0 ? 's' . l:drop : '='
       else
         let l:levels[l:i] = '='
       endif
@@ -97,7 +99,7 @@ function! prose_markdown#compute_folds() abort
       continue
     endif
 
-    let l:list_depth = 0
+    let l:list_stack = []
 
     " 4. Long single-line paragraphs (> 1 visual line) followed by a blank line
     if l:line !~# '^\s*$' && strdisplaywidth(l:line) > l:max_width && l:next =~# '^\s*$'
