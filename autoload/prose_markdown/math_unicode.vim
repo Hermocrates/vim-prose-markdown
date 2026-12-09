@@ -4,188 +4,192 @@
 
 " ============================================================================
 " Default symbol dictionary
-" Format: [trigger, unicode_symbol, category_label]
+" Format: [trigger, unicode_symbol, category_label, tight_left]
+" - tight_left = 1: strips a single preceding space after a left operand
+"   (e.g. 'x ' + 'dans' -> 'x∈', 'ε ' + 'positif' -> 'ε>0').
+" - tight_left = 0: preserves preceding whitespace (e.g. ', ' + 'pour tout' -> ', ∀').
 " Single uppercase letters (R, Z, N, Q, C, P, K) trigger on 1 character.
 " All other triggers activate starting at 2 characters.
 " ============================================================================
 let s:default_symbols = [
-      \ ['pour tout',          '∀',  '[logic]'],
-      \ ['quel que soit',      '∀',  '[logic]'],
-      \ ['il existe',          '∃',  '[logic]'],
-      \ ['il existe un unique','∃!', '[logic]'],
-      \ ["il n'existe pas",    '∄',  '[logic]'],
-      \ ['tel que',            ':',  '[logic]'],
-      \ ['non',                '¬',  '[logic]'],
-      \ ['negation',           '¬',  '[logic]'],
-      \ ['et',                 '∧',  '[logic]'],
-      \ ['ou',                 '∨',  '[logic]'],
-      \ ['implique',           '⇒',  '[logic]'],
-      \ ['reciproque',         '⇐',  '[logic]'],
-      \ ['equivalent a',       '⇔',  '[logic]'],
-      \ ['ssi',                '⇔',  '[logic]'],
-      \ ['tend vers',          '→',  '[arrow]'],
-      \ ['fleche',             '→',  '[arrow]'],
-      \ ['associe',            '↦',  '[arrow]'],
-      \ ['envoie sur',         '↦',  '[arrow]'],
-      \ ['dans',               '∈',  '[set]'],
-      \ ['appartient',         '∈',  '[set]'],
-      \ ['appartenant a',      '∈',  '[set]'],
-      \ ["n'appartient pas",   '∉',  '[set]'],
-      \ ['non appartenant',    '∉',  '[set]'],
-      \ ['inclus',             '⊂',  '[set]'],
-      \ ['inclus ou egal',     '⊆',  '[set]'],
-      \ ['non inclus',         '⊄',  '[set]'],
-      \ ['union',              '∪',  '[set]'],
-      \ ['inter',              '∩',  '[set]'],
-      \ ['intersection',       '∩',  '[set]'],
-      \ ['prive de',           '∖',  '[set]'],
-      \ ['vide',               '∅',  '[set]'],
-      \ ['ensemble vide',      '∅',  '[set]'],
-      \ ['N',                  'ℕ',  '[set]'],
-      \ ['naturels',           'ℕ',  '[set]'],
-      \ ['Z',                  'ℤ',  '[set]'],
-      \ ['entiers',            'ℤ',  '[set]'],
-      \ ['Q',                  'ℚ',  '[set]'],
-      \ ['rationnels',         'ℚ',  '[set]'],
-      \ ['R',                  'ℝ',  '[set]'],
-      \ ['reels',              'ℝ',  '[set]'],
-      \ ['C',                  'ℂ',  '[set]'],
-      \ ['complexes',          'ℂ',  '[set]'],
-      \ ['P',                  'ℙ',  '[set]'],
-      \ ['premiers',           'ℙ',  '[set]'],
-      \ ['proba',              'ℙ',  '[set]'],
-      \ ['K',                  '𝕂',  '[set]'],
-      \ ['corps',              '𝕂',  '[set]'],
-      \ ['fois',               '×',  '[op]'],
-      \ ['produit',            '×',  '[op]'],
-      \ ['croix',              '×',  '[op]'],
-      \ ['point',              '⋅',  '[op]'],
-      \ ['scalaire',           '⋅',  '[op]'],
-      \ ['point median',       '·',  '[op]'],
-      \ ['etoile',             '∗',  '[op]'],
-      \ ['convolution',        '∗',  '[op]'],
-      \ ['rond',               '∘',  '[op]'],
-      \ ['compose',            '∘',  '[op]'],
-      \ ['tenseur',            '⊗',  '[op]'],
-      \ ['somme directe',      '⊕',  '[op]'],
-      \ ['plus ou moins',      '±',  '[op]'],
-      \ ['moins ou plus',      '∓',  '[op]'],
-      \ ['divise par',         '÷',  '[op]'],
-      \ ['divise',             '∣',  '[op]'],
-      \ ['ne divise pas',      '∤',  '[op]'],
-      \ ['positif',            '>0', '[rel]'],
-      \ ['strictement positif','>0', '[rel]'],
-      \ ['positif ou nul',     '≥0', '[rel]'],
-      \ ['negatif',            '<0', '[rel]'],
-      \ ['strictement negatif','<0', '[rel]'],
-      \ ['negatif ou nul',     '≤0', '[rel]'],
-      \ ['different',          '≠',  '[rel]'],
-      \ ['inferieur ou egal',  '≤',  '[rel]'],
-      \ ['superieur ou egal',  '≥',  '[rel]'],
-      \ ['tres inferieur',     '≪',  '[rel]'],
-      \ ['tres superieur',     '≫',  '[rel]'],
-      \ ['environ',            '≈',  '[rel]'],
-      \ ['asymptotique',       '≃',  '[rel]'],
-      \ ['equivalent',         '∼',  '[rel]'],
-      \ ['congru',             '≡',  '[rel]'],
-      \ ['identique',          '≡',  '[rel]'],
-      \ ['proportionnel',      '∝',  '[rel]'],
-      \ ['defini par',         '≔',  '[rel]'],
-      \ ['perpendiculaire',    '⊥',  '[geom]'],
-      \ ['orthogonal',         '⊥',  '[geom]'],
-      \ ['parallele',          '∥',  '[geom]'],
-      \ ['angle',              '∠',  '[geom]'],
-      \ ['degre',              '°',  '[geom]'],
-      \ ['integrale',          '∫',  '[calc]'],
-      \ ['integrale double',   '∬',  '[calc]'],
-      \ ['integrale triple',   '∭',  '[calc]'],
-      \ ['integrale fermee',   '∮',  '[calc]'],
-      \ ['contour',            '∮',  '[calc]'],
-      \ ['d rond',             '∂',  '[calc]'],
-      \ ['derivee partielle',  '∂',  '[calc]'],
-      \ ['nabla',              '∇',  '[calc]'],
-      \ ['grad',               '∇',  '[calc]'],
-      \ ['gradient',           '∇',  '[calc]'],
-      \ ['div',                '∇⋅', '[calc]'],
-      \ ['divergence',         '∇⋅', '[calc]'],
-      \ ['rot',                '∇∧', '[calc]'],
-      \ ['rotationnel',        '∇∧', '[calc]'],
-      \ ['rot x',              '∇×', '[calc]'],
-      \ ['curl',               '∇×', '[calc]'],
-      \ ['laplacien',          '∆',  '[calc]'],
-      \ ['laplacien nabla',    '∇²', '[calc]'],
-      \ ['dalembertien',       '□',  '[calc]'],
-      \ ['box',                '□',  '[calc]'],
-      \ ['prime',              '′',  '[calc]'],
-      \ ['seconde',            '″',  '[calc]'],
-      \ ['racine',             '√',  '[calc]'],
-      \ ['racine cubique',     '∛',  '[calc]'],
-      \ ['racine quatrieme',   '∜',  '[calc]'],
-      \ ['somme',              '∑',  '[calc]'],
-      \ ['produit grand',      '∏',  '[calc]'],
-      \ ['infini',             '∞',  '[calc]'],
-      \ ['alpha',              'α',  '[greek]'],
-      \ ['beta',               'β',  '[greek]'],
-      \ ['gamma',              'γ',  '[greek]'],
-      \ ['delta',              'δ',  '[greek]'],
-      \ ['epsilon',            'ε',  '[greek]'],
-      \ ['varepsilon',         'ϵ',  '[greek]'],
-      \ ['zeta',               'ζ',  '[greek]'],
-      \ ['eta',                'η',  '[greek]'],
-      \ ['theta',              'θ',  '[greek]'],
-      \ ['vartheta',           'ϑ',  '[greek]'],
-      \ ['iota',               'ι',  '[greek]'],
-      \ ['kappa',              'κ',  '[greek]'],
-      \ ['lambda',             'λ',  '[greek]'],
-      \ ['mu',                 'μ',  '[greek]'],
-      \ ['nu',                 'ν',  '[greek]'],
-      \ ['xi',                 'ξ',  '[greek]'],
-      \ ['omicron',            'ο',  '[greek]'],
-      \ ['pi',                 'π',  '[greek]'],
-      \ ['rho',                'ρ',  '[greek]'],
-      \ ['sigma',              'σ',  '[greek]'],
-      \ ['varsigma',           'ς',  '[greek]'],
-      \ ['tau',                'τ',  '[greek]'],
-      \ ['upsilon',            'υ',  '[greek]'],
-      \ ['phi',                'φ',  '[greek]'],
-      \ ['varphi',             'ϕ',  '[greek]'],
-      \ ['chi',                'χ',  '[greek]'],
-      \ ['psi',                'ψ',  '[greek]'],
-      \ ['omega',              'ω',  '[greek]'],
-      \ ['Alpha',              'Α',  '[GREEK]'],
-      \ ['Beta',               'Β',  '[GREEK]'],
-      \ ['Gamma',              'Γ',  '[GREEK]'],
-      \ ['Delta',              'Δ',  '[GREEK]'],
-      \ ['Epsilon',            'Ε',  '[GREEK]'],
-      \ ['Zeta',               'Ζ',  '[GREEK]'],
-      \ ['Eta',                'Η',  '[GREEK]'],
-      \ ['Theta',              'Θ',  '[GREEK]'],
-      \ ['Iota',               'Ι',  '[GREEK]'],
-      \ ['Kappa',              'Κ',  '[GREEK]'],
-      \ ['Lambda',             'Λ',  '[GREEK]'],
-      \ ['Mu',                 'Μ',  '[GREEK]'],
-      \ ['Nu',                 'Ν',  '[GREEK]'],
-      \ ['Xi',                 'Ξ',  '[GREEK]'],
-      \ ['Omicron',            'Ο',  '[GREEK]'],
-      \ ['Pi',                 'Π',  '[GREEK]'],
-      \ ['Rho',                'Ρ',  '[GREEK]'],
-      \ ['Sigma',              'Σ',  '[GREEK]'],
-      \ ['Tau',                'Τ',  '[GREEK]'],
-      \ ['Upsilon',            'Υ',  '[GREEK]'],
-      \ ['Phi',                'Φ',  '[GREEK]'],
-      \ ['Chi',                'Χ',  '[GREEK]'],
-      \ ['Psi',                'Ψ',  '[GREEK]'],
-      \ ['Omega',              'Ω',  '[GREEK]'],
-      \ ['aleph',              'ℵ',  '[hebrew]'],
-      \ ['beth',               'ℶ',  '[hebrew]'],
-      \ ['gimel',              'ℷ',  '[hebrew]'],
-      \ ['daleth',             'ℸ',  '[hebrew]'],
-      \ ['cqfd',               '∎',  '[misc]'],
-      \ ['points',             '…',  '[misc]'],
-      \ ['suspension',         '…',  '[misc]'],
-      \ ['points milieu',      '⋯',  '[misc]'],
-      \ ['l rond',             'ℓ',  '[misc]'],
-      \ ['h barre',            'ℏ',  '[misc]'],
+      \ ['pour tout',           '∀',  '[logic]',  0],
+      \ ['quel que soit',       '∀',  '[logic]',  0],
+      \ ['il existe',           '∃',  '[logic]',  0],
+      \ ['il existe un unique', '∃!', '[logic]',  0],
+      \ ["il n'existe pas",     '∄',  '[logic]',  0],
+      \ ['tel que',             ':',  '[logic]',  0],
+      \ ['non',                 '¬',  '[logic]',  0],
+      \ ['negation',            '¬',  '[logic]',  0],
+      \ ['et',                  '∧',  '[logic]',  0],
+      \ ['ou',                  '∨',  '[logic]',  0],
+      \ ['implique',            '⇒',  '[logic]',  0],
+      \ ['reciproque',          '⇐',  '[logic]',  0],
+      \ ['equivalent a',        '⇔',  '[logic]',  0],
+      \ ['ssi',                 '⇔',  '[logic]',  0],
+      \ ['tend vers',           '→',  '[arrow]',  1],
+      \ ['fleche',              '→',  '[arrow]',  1],
+      \ ['associe',             '↦',  '[arrow]',  1],
+      \ ['envoie sur',          '↦',  '[arrow]',  1],
+      \ ['dans',                '∈',  '[set]',    1],
+      \ ['in',                  '∈',  '[set]',    1],
+      \ ['appartient',          '∈',  '[set]',    1],
+      \ ['appartenant a',       '∈',  '[set]',    1],
+      \ ["n'appartient pas",    '∉',  '[set]',    1],
+      \ ['non appartenant',     '∉',  '[set]',    1],
+      \ ['inclus',              '⊂',  '[set]',    1],
+      \ ['inclus ou egal',      '⊆',  '[set]',    1],
+      \ ['non inclus',          '⊄',  '[set]',    1],
+      \ ['union',               '∪',  '[set]',    1],
+      \ ['inter',               '∩',  '[set]',    1],
+      \ ['intersection',        '∩',  '[set]',    1],
+      \ ['prive de',            '∖',  '[set]',    1],
+      \ ['vide',                '∅',  '[set]',    0],
+      \ ['ensemble vide',       '∅',  '[set]',    0],
+      \ ['N',                   'ℕ',  '[set]',    0],
+      \ ['naturels',            'ℕ',  '[set]',    0],
+      \ ['Z',                   'ℤ',  '[set]',    0],
+      \ ['entiers',             'ℤ',  '[set]',    0],
+      \ ['Q',                   'ℚ',  '[set]',    0],
+      \ ['rationnels',          'ℚ',  '[set]',    0],
+      \ ['R',                   'ℝ',  '[set]',    0],
+      \ ['reels',               'ℝ',  '[set]',    0],
+      \ ['C',                   'ℂ',  '[set]',    0],
+      \ ['complexes',           'ℂ',  '[set]',    0],
+      \ ['P',                   'ℙ',  '[set]',    0],
+      \ ['premiers',            'ℙ',  '[set]',    0],
+      \ ['proba',               'ℙ',  '[set]',    0],
+      \ ['K',                   '𝕂',  '[set]',    0],
+      \ ['corps',               '𝕂',  '[set]',    0],
+      \ ['fois',                '×',  '[op]',     1],
+      \ ['produit',             '×',  '[op]',     1],
+      \ ['croix',               '×',  '[op]',     1],
+      \ ['point',               '⋅',  '[op]',     1],
+      \ ['scalaire',            '⋅',  '[op]',     1],
+      \ ['point median',        '·',  '[op]',     1],
+      \ ['etoile',              '∗',  '[op]',     1],
+      \ ['convolution',         '∗',  '[op]',     1],
+      \ ['rond',                '∘',  '[op]',     1],
+      \ ['compose',             '∘',  '[op]',     1],
+      \ ['tenseur',             '⊗',  '[op]',     1],
+      \ ['somme directe',       '⊕',  '[op]',     1],
+      \ ['plus ou moins',       '±',  '[op]',     1],
+      \ ['moins ou plus',       '∓',  '[op]',     1],
+      \ ['divise par',          '÷',  '[op]',     1],
+      \ ['divise',              '∣',  '[op]',     1],
+      \ ['ne divise pas',       '∤',  '[op]',     1],
+      \ ['positif',             '>0', '[rel]',    1],
+      \ ['strictement positif', '>0', '[rel]',    1],
+      \ ['positif ou nul',      '≥0', '[rel]',    1],
+      \ ['negatif',             '<0', '[rel]',    1],
+      \ ['strictement negatif', '<0', '[rel]',    1],
+      \ ['negatif ou nul',      '≤0', '[rel]',    1],
+      \ ['different',           '≠',  '[rel]',    1],
+      \ ['inferieur ou egal',   '≤',  '[rel]',    1],
+      \ ['superieur ou egal',   '≥',  '[rel]',    1],
+      \ ['tres inferieur',      '≪',  '[rel]',    1],
+      \ ['tres superieur',      '≫',  '[rel]',    1],
+      \ ['environ',             '≈',  '[rel]',    1],
+      \ ['asymptotique',        '≃',  '[rel]',    1],
+      \ ['equivalent',          '∼',  '[rel]',    1],
+      \ ['congru',              '≡',  '[rel]',    1],
+      \ ['identique',           '≡',  '[rel]',    1],
+      \ ['proportionnel',       '∝',  '[rel]',    1],
+      \ ['defini par',          '≔',  '[rel]',    1],
+      \ ['perpendiculaire',     '⊥',  '[geom]',   1],
+      \ ['orthogonal',          '⊥',  '[geom]',   1],
+      \ ['parallele',           '∥',  '[geom]',   1],
+      \ ['angle',               '∠',  '[geom]',   0],
+      \ ['degre',               '°',  '[geom]',   1],
+      \ ['integrale',           '∫',  '[calc]',   0],
+      \ ['integrale double',    '∬',  '[calc]',   0],
+      \ ['integrale triple',    '∭',  '[calc]',   0],
+      \ ['integrale fermee',    '∮',  '[calc]',   0],
+      \ ['contour',             '∮',  '[calc]',   0],
+      \ ['d rond',              '∂',  '[calc]',   0],
+      \ ['derivee partielle',   '∂',  '[calc]',   0],
+      \ ['nabla',               '∇',  '[calc]',   0],
+      \ ['grad',                '∇',  '[calc]',   0],
+      \ ['gradient',            '∇',  '[calc]',   0],
+      \ ['div',                 '∇⋅', '[calc]',   0],
+      \ ['divergence',          '∇⋅', '[calc]',   0],
+      \ ['rot',                 '∇∧', '[calc]',   0],
+      \ ['rotationnel',         '∇∧', '[calc]',   0],
+      \ ['rot x',               '∇×', '[calc]',   0],
+      \ ['curl',                '∇×', '[calc]',   0],
+      \ ['laplacien',           '∆',  '[calc]',   0],
+      \ ['laplacien nabla',     '∇²', '[calc]',   0],
+      \ ['dalembertien',        '□',  '[calc]',   0],
+      \ ['box',                 '□',  '[calc]',   0],
+      \ ['prime',               '′',  '[calc]',   1],
+      \ ['seconde',             '″',  '[calc]',   1],
+      \ ['racine',              '√',  '[calc]',   0],
+      \ ['racine cubique',      '∛',  '[calc]',   0],
+      \ ['racine quatrieme',    '∜',  '[calc]',   0],
+      \ ['somme',               '∑',  '[calc]',   0],
+      \ ['produit grand',       '∏',  '[calc]',   0],
+      \ ['infini',              '∞',  '[calc]',   0],
+      \ ['alpha',               'α',  '[greek]',  0],
+      \ ['beta',                'β',  '[greek]',  0],
+      \ ['gamma',               'γ',  '[greek]',  0],
+      \ ['delta',               'δ',  '[greek]',  0],
+      \ ['epsilon',             'ε',  '[greek]',  0],
+      \ ['varepsilon',          'ϵ',  '[greek]',  0],
+      \ ['zeta',                'ζ',  '[greek]',  0],
+      \ ['eta',                 'η',  '[greek]',  0],
+      \ ['theta',               'θ',  '[greek]',  0],
+      \ ['vartheta',            'ϑ',  '[greek]',  0],
+      \ ['iota',                'ι',  '[greek]',  0],
+      \ ['kappa',               'κ',  '[greek]',  0],
+      \ ['lambda',              'λ',  '[greek]',  0],
+      \ ['mu',                  'μ',  '[greek]',  0],
+      \ ['nu',                  'ν',  '[greek]',  0],
+      \ ['xi',                  'ξ',  '[greek]',  0],
+      \ ['omicron',             'ο',  '[greek]',  0],
+      \ ['pi',                  'π',  '[greek]',  0],
+      \ ['rho',                 'ρ',  '[greek]',  0],
+      \ ['sigma',               'σ',  '[greek]',  0],
+      \ ['varsigma',            'ς',  '[greek]',  0],
+      \ ['tau',                 'τ',  '[greek]',  0],
+      \ ['upsilon',             'υ',  '[greek]',  0],
+      \ ['phi',                 'φ',  '[greek]',  0],
+      \ ['varphi',              'ϕ',  '[greek]',  0],
+      \ ['chi',                 'χ',  '[greek]',  0],
+      \ ['psi',                 'ψ',  '[greek]',  0],
+      \ ['omega',               'ω',  '[greek]',  0],
+      \ ['Alpha',               'Α',  '[GREEK]',  0],
+      \ ['Beta',                'Β',  '[GREEK]',  0],
+      \ ['Gamma',               'Γ',  '[GREEK]',  0],
+      \ ['Delta',               'Δ',  '[GREEK]',  0],
+      \ ['Epsilon',             'Ε',  '[GREEK]',  0],
+      \ ['Zeta',                'Ζ',  '[GREEK]',  0],
+      \ ['Eta',                 'Η',  '[GREEK]',  0],
+      \ ['Theta',               'Θ',  '[GREEK]',  0],
+      \ ['Iota',                'Ι',  '[GREEK]',  0],
+      \ ['Kappa',               'Κ',  '[GREEK]',  0],
+      \ ['Lambda',              'Λ',  '[GREEK]',  0],
+      \ ['Mu',                  'Μ',  '[GREEK]',  0],
+      \ ['Nu',                  'Ν',  '[GREEK]',  0],
+      \ ['Xi',                  'Ξ',  '[GREEK]',  0],
+      \ ['Omicron',             'Ο',  '[GREEK]',  0],
+      \ ['Pi',                  'Π',  '[GREEK]',  0],
+      \ ['Rho',                 'Ρ',  '[GREEK]',  0],
+      \ ['Sigma',               'Σ',  '[GREEK]',  0],
+      \ ['Tau',                 'Τ',  '[GREEK]',  0],
+      \ ['Upsilon',             'Υ',  '[GREEK]',  0],
+      \ ['Phi',                 'Φ',  '[GREEK]',  0],
+      \ ['Chi',                 'Χ',  '[GREEK]',  0],
+      \ ['Psi',                 'Ψ',  '[GREEK]',  0],
+      \ ['Omega',               'Ω',  '[GREEK]',  0],
+      \ ['aleph',               'ℵ',  '[hebrew]', 0],
+      \ ['beth',                'ℶ',  '[hebrew]', 0],
+      \ ['gimel',               'ℷ',  '[hebrew]', 0],
+      \ ['daleth',              'ℸ',  '[hebrew]', 0],
+      \ ['cqfd',                '∎',  '[misc]',   0],
+      \ ['points',              '…',  '[misc]',   0],
+      \ ['suspension',          '…',  '[misc]',   0],
+      \ ['points milieu',       '⋯',  '[misc]',   0],
+      \ ['l rond',              'ℓ',  '[misc]',   0],
+      \ ['h barre',             'ℏ',  '[misc]',   0],
       \ ]
 
 " Normalize French diacritics so accented and unaccented input both match
@@ -203,16 +207,22 @@ function! prose_markdown#math_unicode#get_symbols() abort
 
   for l:item in s:default_symbols
     let l:trig = l:item[0]
+    let l:def_tight = get(l:item, 3, 0)
     if has_key(l:overrides, l:trig)
       let l:seen[l:trig] = 1
       let l:ov = l:overrides[l:trig]
       " Setting a trigger to an empty string disables it
       if type(l:ov) == v:t_string
         if !empty(l:ov)
-          call add(l:entries, [l:trig, l:ov, l:item[2]])
+          call add(l:entries, [l:trig, l:ov, l:item[2], l:def_tight])
         endif
       elseif type(l:ov) == v:t_dict && !empty(get(l:ov, 'word', ''))
-        call add(l:entries, [l:trig, l:ov.word, get(l:ov, 'menu', l:item[2])])
+        call add(l:entries, [
+              \ l:trig,
+              \ l:ov.word,
+              \ get(l:ov, 'menu', l:item[2]),
+              \ get(l:ov, 'tight_left', l:def_tight),
+              \ ])
       endif
     else
       call add(l:entries, l:item)
@@ -225,9 +235,14 @@ function! prose_markdown#math_unicode#get_symbols() abort
       continue
     endif
     if type(l:val) == v:t_string && !empty(l:val)
-      call add(l:entries, [l:trig, l:val, '[custom]'])
+      call add(l:entries, [l:trig, l:val, '[custom]', 0])
     elseif type(l:val) == v:t_dict && !empty(get(l:val, 'word', ''))
-      call add(l:entries, [l:trig, l:val.word, get(l:val, 'menu', '[custom]')])
+      call add(l:entries, [
+            \ l:trig,
+            \ l:val.word,
+            \ get(l:val, 'menu', '[custom]'),
+            \ get(l:val, 'tight_left', 0),
+            \ ])
     endif
   endfor
 
@@ -267,6 +282,7 @@ function! s:FindMatches(prefix, symbols) abort
             \ 'word': l:item[1],
             \ 'abbr': l:item[1] . '  ' . l:trig,
             \ 'menu': l:item[2],
+            \ 'user_data': get(l:item, 3, 0) ? 'tight_left' : '',
             \ 'icase': 0,
             \ 'dup': 1,
             \ })
@@ -344,6 +360,35 @@ function! s:OnTextChanged() abort
   endif
 endfunction
 
+" Strip single separating space after a left operand for binary/postfix symbols
+function! s:OnCompleteDone() abort
+  if !get(b:, 'prose_markdown_math_mode', 0) || mode() !=# 'i'
+    return
+  endif
+
+  let l:item = get(v:, 'completed_item', {})
+  if empty(l:item) || get(l:item, 'user_data', '') !=# 'tight_left'
+    return
+  endif
+
+  let l:word = get(l:item, 'word', '')
+  if empty(l:word)
+    return
+  endif
+
+  let l:line = getline('.')
+  let l:col = col('.') - 1
+  let l:before = strpart(l:line, 0, l:col)
+  let l:after = strpart(l:line, l:col)
+
+  let l:pat = '\m\(\S\)\s\(\V' . escape(l:word, '\') . '\m\)$'
+  if l:before =~# l:pat
+    let l:new_before = substitute(l:before, l:pat, '\1\2', '')
+    call setline('.', l:new_before . l:after)
+    call cursor(line('.'), strlen(l:new_before) + 1)
+  endif
+endfunction
+
 " Smart <Tab> handler: confirm immediately if only 1 match, otherwise cycle
 function! prose_markdown#math_unicode#tab() abort
   if !pumvisible()
@@ -397,6 +442,7 @@ function! prose_markdown#math_unicode#enable() abort
   augroup ProseMarkdownMathMode
     autocmd! * <buffer>
     autocmd TextChangedI,TextChangedP <buffer> call <SID>OnTextChanged()
+    autocmd CompleteDone <buffer> call <SID>OnCompleteDone()
   augroup END
 
   echohl ModeMsg | echo '-- MATH UNICODE MODE ON --' | echohl None
