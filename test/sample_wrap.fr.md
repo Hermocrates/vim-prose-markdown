@@ -38,8 +38,8 @@ Exemple : frappe et milieu
 
 ## 5. Mode Visuel (mono-ligne et multi-lignes)
 
-- Sélectionnez `plusieurs mots ici` en mode Visuel, déclenchez `guillemets` → `« plusieurs mots ici »`.
-- Resélectionnez soit le texte intérieur (`plusieurs mots ici`), soit l'ensemble encadré (`« plusieurs mots ici »`) et redéclenchez `guillemets` → doit se désencadrer proprement.
+- Sélectionnez `plusieurs mots ici` en mode Visuel, déclenchez `guillemets` → `« plusieurs mots ici »`.
+- Resélectionnez soit le texte intérieur (`plusieurs mots ici`), soit l'ensemble encadré (`« plusieurs mots ici »`) et redéclenchez `guillemets` → doit se désencadrer proprement.
 - Sélectionnez les deux lignes du bloc ci-dessous et déclenchez `comment` deux fois :
 
 Première ligne d'une sélection visuelle multi-lignes

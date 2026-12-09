@@ -48,8 +48,10 @@ function! s:IsWrapped(before, after, open, close) abort
         \ || strpart(a:after, 0, l:clen) !=# a:close
     return 0
   endif
-  " Prevent single '*' or '$' from unwrapping '**' or '$$'
-  if (a:open ==# '*' && a:close ==# '*') || (a:open ==# '$' && a:close ==# '$')
+  " Prevent single '*', '_', or '$' from unwrapping '**', '__', or '$$'
+  if (a:open ==# '*' && a:close ==# '*')
+        \ || (a:open ==# '_' && a:close ==# '_')
+        \ || (a:open ==# '$' && a:close ==# '$')
     let l:left_n = s:CountTrailing(a:before, a:open)
     let l:right_n = s:CountLeading(a:after, a:close)
     return (l:left_n % 2 == 1) && (l:right_n % 2 == 1)
@@ -85,9 +87,13 @@ function! prose_markdown#wrap#word(name, mode) abort
   let l:col0 = l:col - 1
   let l:line = getline(l:lnum)
 
-  " Match keyword sequences chained by configured internal connectors
+  " Match keyword sequences chained by configured internal connectors.
+  " Exclude '_' from base keyword atoms so leading/trailing '_' delimiters
+  " are not absorbed into the word match, while internal '_' still connects
+  " compound words (e.g. snake_case) via prose_markdown_word_connectors.
   let l:conn = escape(get(g:, 'prose_markdown_word_connectors', '-_.:'), ']\^-')
-  let l:pattern = '\k\+\%([' . l:conn . ']\+\k\+\)*'
+  let l:kw = '\%(\k\&[^_]\)'
+  let l:pattern = l:kw . '\+\%([' . l:conn . ']\+' . l:kw . '\+\)*'
 
   let l:pos = 0
   let l:found = 0

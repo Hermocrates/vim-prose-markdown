@@ -2,3 +2,4 @@
 *.folds
 doc/tags*
 test/.view/
+*.sw?
