@@ -1,0 +1,260 @@
+" Autoloaded functions for vim-prose-markdown
+
+" Initialize buffer-local folding settings and commands
+function! prose_markdown#setup_buffer() abort
+  call prose_markdown#compute_folds()
+  setlocal foldmethod=expr
+  setlocal foldexpr=prose_markdown#get_fold_level(v:lnum)
+  setlocal foldlevel=0
+  setlocal foldclose=
+  setlocal foldenable
+  setlocal foldtext=prose_markdown#fold_text()
+
+  " Manual command to recompute and realign all folds immediately
+  command! -buffer MdFoldRefresh call prose_markdown#refresh_folds()
+endfunction
+
+" Return precomputed fold level for a given line number
+function! prose_markdown#get_fold_level(lnum) abort
+  if !exists('b:prose_md_fold_levels') || a:lnum > len(b:prose_md_fold_levels)
+    return 0
+  endif
+  return b:prose_md_fold_levels[a:lnum - 1]
+endfunction
+
+" Single-pass O(N) fold level computation for headings, code blocks, nested lists, and long paragraphs
+function! prose_markdown#compute_folds() abort
+  if &filetype !=# 'markdown'
+    return
+  endif
+
+  let l:total = line('$')
+  let l:lines = getline(1, l:total)
+  let l:levels = repeat(['='], l:total)
+  let l:starts = repeat([0], l:total)
+  let l:in_code = 0
+  let l:gutter = (&number || &relativenumber ? max([&numberwidth, len(string(l:total)) + 1]) : 0) + &foldcolumn
+  let l:max_width = winwidth(0) - l:gutter - 2
+  let l:step = &shiftwidth > 0 ? &shiftwidth : 2
+  let l:list_depth = 0
+
+  let l:i = 0
+  while l:i < l:total
+    let l:line = l:lines[l:i]
+    let l:next = (l:i + 1 < l:total) ? l:lines[l:i + 1] : ''
+
+    " 1. Fenced code blocks (``` or ~~~)
+    if l:line =~# '^\s*\(```\|\~\~\~\)'
+      if !l:in_code
+        let l:in_code = 1
+        let l:levels[l:i] = 'a1'
+        let l:starts[l:i] = 1
+      else
+        let l:in_code = 0
+        let l:levels[l:i] = 's1'
+      endif
+      let l:i += 1
+      continue
+    endif
+
+    if l:in_code
+      let l:levels[l:i] = '='
+      let l:i += 1
+      continue
+    endif
+
+    " 2. Markdown headings (#, ##, ###...)
+    if l:line =~# '^#\+\s'
+      let l:list_depth = 0
+      let l:header_lvl = len(matchstr(l:line, '^#\+'))
+      let l:levels[l:i] = '>' . l:header_lvl
+      let l:starts[l:i] = 1
+      let l:i += 1
+      continue
+    endif
+
+    " 3. Nested lists: fold only sub-lists (indentation > parent item)
+    if l:line =~# '^\s*\([*+-]\Vert{}\d\+[.)]\)\s'
+      let l:curr_indent = len(matchstr(l:line, '^\s*'))
+      let l:next_is_list = (l:next =~# '^\s*\([*+-]\Vert{}\d\+[.)]\)\s')
+      let l:next_indent = l:next_is_list ? len(matchstr(l:next, '^\s*')) : -1
+
+      " Current item has a deeper child item right after it -> open fold
+      if l:next_is_list && l:next_indent > l:curr_indent
+        let l:levels[l:i] = 'a1'
+        let l:starts[l:i] = 1
+        let l:list_depth += 1
+      " Inside a sub-list and next line unindents or exits the list -> close fold(s)
+      elseif l:list_depth > 0 && (!l:next_is_list || l:next_indent < l:curr_indent)
+        let l:drop = l:next_is_list ? max([1, (l:curr_indent - l:next_indent) / l:step]) : l:list_depth
+        let l:drop = min([l:drop, l:list_depth])
+        let l:levels[l:i] = 's' . l:drop
+        let l:list_depth -= l:drop
+      else
+        let l:levels[l:i] = '='
+      endif
+      let l:i += 1
+      continue
+    endif
+
+    let l:list_depth = 0
+
+    " 4. Long single-line paragraphs (> 1 visual line) followed by a blank line
+    if l:line !~# '^\s*$' && strdisplaywidth(l:line) > l:max_width && l:next =~# '^\s*$'
+      let l:levels[l:i] = 'a1'
+      let l:starts[l:i] = 1
+      if l:i + 1 < l:total
+        let l:levels[l:i + 1] = 's1'
+        let l:i += 2
+        continue
+      endif
+    endif
+
+    let l:levels[l:i] = '='
+    let l:i += 1
+  endwhile
+
+  let b:prose_md_fold_levels = l:levels
+  let b:prose_md_fold_starts = l:starts
+endfunction
+
+" Recompute fold tree while preserving currently open folds in the buffer
+function! prose_markdown#refresh_folds() abort
+  if &filetype !=# 'markdown' || !exists('b:prose_md_fold_starts')
+    return
+  endif
+
+  let l:view = winsaveview()
+  let l:currently_open = []
+
+  for l:lnum in range(1, line('$'))
+    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) == -1
+      call add(l:currently_open, s:get_line_signature(l:lnum))
+    endif
+  endfor
+
+  call prose_markdown#compute_folds()
+  setlocal foldmethod=expr
+  normal! zM
+
+  for l:lnum in range(1, line('$'))
+    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) != -1
+      if index(l:currently_open, s:get_line_signature(l:lnum)) >= 0
+        silent! execute l:lnum . 'foldopen'
+      endif
+    endif
+  endfor
+
+  call winrestview(l:view)
+endfunction
+
+" Build path to the local .folds state file
+function! s:get_fold_state_file() abort
+  let l:subdir = get(g:, 'prose_markdown_fold_dir', '.view')
+  let l:dir = fnamemodify(expand('%:p:h') . '/' . l:subdir, ':p')
+  if !isdirectory(l:dir)
+    call mkdir(l:dir, 'p')
+  endif
+  return l:dir . expand('%:t') . '.folds'
+endfunction
+
+" Generate resilient text signature (full heading, fence+first line, or first 5 words)
+function! s:get_line_signature(lnum) abort
+  let l:line = getline(a:lnum)
+  if l:line =~# '^\s*\(```\|\~\~\~\)'
+    return l:line . ' | ' . strcharpart(getline(a:lnum + 1), 0, 30)
+  endif
+  if l:line =~# '^#\+\s'
+    return l:line
+  endif
+  let l:words = split(l:line, '\s\+')
+  return join(l:words[0:4], ' ')
+endfunction
+
+" Persist signatures of currently open fold headers to disk
+function! prose_markdown#save_folds() abort
+  if &filetype !=# 'markdown' || !get(g:, 'prose_markdown_fold_persist', 1) || !exists('b:prose_md_fold_starts')
+    return
+  endif
+
+  let l:open_sigs = []
+  for l:lnum in range(1, line('$'))
+    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) == -1
+      let l:sig = s:get_line_signature(l:lnum)
+      if !empty(l:sig) && index(l:open_sigs, l:sig) < 0
+        call add(l:open_sigs, l:sig)
+      endif
+    endif
+  endfor
+
+  call writefile(l:open_sigs, s:get_fold_state_file())
+endfunction
+
+" Restore open folds from text signatures (resilient to external line shifts)
+function! prose_markdown#restore_folds() abort
+  if &filetype !=# 'markdown' || !get(g:, 'prose_markdown_fold_enabled', 1)
+    return
+  endif
+
+  call prose_markdown#compute_folds()
+  if !get(g:, 'prose_markdown_fold_persist', 1)
+    return
+  endif
+
+  let l:state_file = s:get_fold_state_file()
+  if !filereadable(l:state_file)
+    return
+  endif
+
+  normal! zM
+  let l:open_sigs = readfile(l:state_file)
+
+  for l:lnum in range(1, line('$'))
+    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) != -1
+      let l:sig = s:get_line_signature(l:lnum)
+      if index(l:open_sigs, l:sig) >= 0
+        silent! execute l:lnum . 'foldopen'
+      endif
+    endif
+  endfor
+
+  normal! gg
+endfunction
+
+" Format localized line count and nesting level badge
+function! s:format_fold_info(lines, level) abort
+  let l:lang = get(g:, 'prose_markdown_lang', 'en')
+
+  if l:lang ==# 'fr'
+    let l:l_str = a:lines . (a:lines > 1 ? ' lignes' : ' ligne')
+    let l:lvl_str = (a:level == 1 ? '1er' : a:level . 'e') . ' niveau'
+    return ' [' . l:l_str . ', ' . l:lvl_str . ']'
+  else
+    let l:l_str = a:lines . (a:lines > 1 ? ' lines' : ' line')
+    let l:suffix = (a:level % 100 >= 11 && a:level % 100 <= 13) ? 'th'
+          \ : (a:level % 10 == 1 ? 'st' : (a:level % 10 == 2 ? 'nd' : (a:level % 10 == 3 ? 'rd' : 'th')))
+    return ' [' . l:l_str . ', ' . a:level . l:suffix . ' level]'
+  endif
+endfunction
+
+" Custom foldtext: left-aligned first line, dash fill, right-aligned metadata badge
+function! prose_markdown#fold_text() abort
+  let l:line = getline(v:foldstart)
+  let l:line_count = v:foldend - v:foldstart + 1
+  let l:info = s:format_fold_info(l:line_count, v:foldlevel)
+
+  let l:gutter = (&number || &relativenumber ? max([&numberwidth, len(string(line('$'))) + 1]) : 0) + &foldcolumn
+  let l:win_width = winwidth(0) - l:gutter
+
+  let l:info_width = strdisplaywidth(l:info)
+  let l:max_text_width = l:win_width - l:info_width - 5
+
+  if strdisplaywidth(l:line) > l:max_text_width
+    let l:line = strcharpart(l:line, 0, max([5, l:max_text_width - 1])) . '…'
+  endif
+
+  let l:text_width = strdisplaywidth(l:line)
+  let l:dashes_count = max([2, l:win_width - l:text_width - l:info_width - 1])
+
+  return l:line . ' ' . repeat('-', l:dashes_count) . l:info
+endfunction

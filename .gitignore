@@ -1,0 +1,4 @@
+.view/
+*.folds
+doc/tags
+test/.view/

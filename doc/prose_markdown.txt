@@ -1,0 +1,46 @@
+*prose_markdown.txt*  Structural folding and writing tools for long-form Markdown
+
+==============================================================================
+CONTENTS                                             *prose-markdown-contents*
+
+  1. Introduction ............................ |prose-markdown-intro|
+  2. Commands ................................ |prose-markdown-commands|
+  3. Configuration ........................... |prose-markdown-config|
+
+==============================================================================
+1. INTRODUCTION                                         *prose-markdown-intro*
+
+|vim-prose-markdown| provides fast O(N) structural folding and external-edit
+resilient fold persistence tailored for long-form and literary Markdown
+writing.
+
+==============================================================================
+2. COMMANDS                                          *prose-markdown-commands*
+
+                                                              *:MdFoldRefresh*
+:MdFoldRefresh
+    Recompute the buffer fold tree immediately while preserving currently open
+    folds. Triggered automatically on |TextChanged|, |InsertLeave|, and
+    |VimResized|.
+
+==============================================================================
+3. CONFIGURATION                                       *prose-markdown-config*
+
+                                              *'g:prose_markdown_fold_enabled'*
+g:prose_markdown_fold_enabled (default: 1)
+    Enable (1) or disable (0) automatic structural folding in Markdown buffers.
+
+                                              *'g:prose_markdown_fold_persist'*
+g:prose_markdown_fold_persist (default: 1)
+    Persist open fold signatures across sessions in a local `.folds` file.
+
+                                                  *'g:prose_markdown_fold_dir'*
+g:prose_markdown_fold_dir (default: '.view')
+    Subdirectory relative to the edited file where `.folds` state files are
+    stored.
+
+                                                      *'g:prose_markdown_lang'*
+g:prose_markdown_lang (default: 'fr' if |v:lang| starts with 'fr', else 'en')
+    Language used in the right-aligned fold badge (`'en'` or `'fr'`).
+
+vim:tw=78:ts=8:ft=help:norl:
