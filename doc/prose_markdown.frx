@@ -22,6 +22,8 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 - Une bascule (*toggle*) intelligente de formatage inline pour les mots
   composés et les sélections visuelles.
 - Un mode de saisie mathématique Unicode prédictive pour la prose légère.
+- Une navigation locale par ligne visuelle avec raccourcis Meta/Alt pour les
+  lignes réelles.
 
 ==============================================================================
 2. COMMANDES                                          *prose-markdown-commands*
@@ -72,6 +74,18 @@ Lorsque le mode mathématique Unicode est actif en mode Insertion :
               correspondance, sinon fait défiler les propositions vers le bas
   <S-Tab>     Fait défiler les propositions vers le haut
   <CR>        Valide la proposition sélectionnée sans insérer de saut de ligne
+
+Navigation par ligne visuelle (modes Normal, Visuel et Insertion) :
+  <Up>        Monter d'une ligne visuelle (`gk` ; parcourt le popup en
+              Insertion)
+  <Down>      Descendre d'une ligne visuelle (`gj` ; parcourt le popup en
+              Insertion)
+  <Home>      Aller au début de la ligne visuelle (`g0`)
+  <End>       Aller à la fin de la ligne visuelle (`g$`)
+  <M-Up>      Monter d'une ligne réelle (`k`)
+  <M-Down>    Descendre d'une ligne réelle (`j`)
+  <M-Home>    Aller au début de la ligne réelle (`0`)
+  <M-End>     Aller à la fin de la ligne réelle (`$`)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -141,6 +155,19 @@ g:prose_markdown_math_symbols (défaut : {})
     un déclencheur par défaut. Lorsque `tight_left` vaut 1, l'espace
     séparateur après une opérande à gauche est supprimé lors de la validation
     (ex. `x` + `dans` -> `x∈`).
+
+Navigation par ligne visuelle ~
+
+                                               *'g:prose_markdown_nav_enabled'*
+g:prose_markdown_nav_enabled (défaut : 1)
+    Active (1) ou désactive (0) les raccourcis locaux de navigation par ligne
+    visuelle dans les buffers Markdown.
+
+                                          *'g:prose_markdown_nav_wrap_options'*
+g:prose_markdown_nav_wrap_options (défaut : 1)
+    Lorsque activé (1), applique localement `wrap`, `linebreak`, `nolist` et
+    `display+=lastline` afin que les paragraphes longs s'affichent et se
+    parcourent confortablement.
 
 ==============================================================================
 5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*

@@ -20,6 +20,7 @@ technical, and literary Markdown writing in Vim. It provides:
 - External-edit resilient fold persistence stored in `.view/<filename>.folds`.
 - Smart inline wrapping and toggling for compound words and visual selections.
 - Predictive Unicode math input mode for lightweight prose formulas.
+- Buffer-local visual-line prose navigation with Meta/Alt real-line motions.
 
 ==============================================================================
 2. COMMANDS                                          *prose-markdown-commands*
@@ -67,6 +68,16 @@ While Unicode math mode is active in Insert mode:
   <S-Tab>     Cycle backward through popup matches
   <CR>        Confirm the highlighted popup candidate without inserting a
               newline
+
+Visual-Line Prose Navigation (Normal, Visual, and Insert modes):
+  <Up>        Move up one visual line (`gk`; navigates popup in Insert mode)
+  <Down>      Move down one visual line (`gj`; navigates popup in Insert mode)
+  <Home>      Jump to start of visual line (`g0`)
+  <End>       Jump to end of visual line (`g$`)
+  <M-Up>      Move up one real line (`k`)
+  <M-Down>    Move down one real line (`j`)
+  <M-Home>    Jump to start of real line (`0`)
+  <M-End>     Jump to end of real line (`$`)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -132,6 +143,18 @@ g:prose_markdown_math_symbols (default: {})
     'tight_left': 0|1}`, or `''` to disable a default trigger. When
     `tight_left` is 1, a single separating space after a left operand is
     removed upon confirmation (e.g. `x` + `dans` -> `x∈`).
+
+Visual-Line Prose Navigation ~
+
+                                               *'g:prose_markdown_nav_enabled'*
+g:prose_markdown_nav_enabled (default: 1)
+    Enable (1) or disable (0) buffer-local visual-line navigation mappings in
+    Markdown buffers.
+
+                                          *'g:prose_markdown_nav_wrap_options'*
+g:prose_markdown_nav_wrap_options (default: 1)
+    When enabled (1), sets buffer-local `wrap`, `linebreak`, `nolist`, and
+    `display+=lastline` so wrapped paragraphs display and navigate cleanly.
 
 ==============================================================================
 5. STATUSLINE HELPERS                              *prose-markdown-statusline*

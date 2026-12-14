@@ -16,6 +16,7 @@ MIT License (see `LICENSE`).
 - **Live recalculation**: automatically realigns folds on structural edits or via `:MdFoldRefresh`.
 - **Smart inline wrapping & toggling**: wraps or unwraps compound words (e.g. `cloche-pied`, `config.yaml`, `std::vector`) and visual selections (single-line or multi-line) without modifying `iskeyword` or clobbering the default register `"`, while preserving exact cursor position.
 - **Predictive Unicode math input mode**: buffer-local toggleable mode (`:MdMathToggle`) that converts French mathematical words and multi-word phrases into Unicode symbols (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, Greek and Hebrew letters, operators, relations) via a non-intrusive predictive popup, with instant `<Tab>` confirmation and automatic left-space stripping for binary/postfix operators.
+- **Visual-line prose navigation**: buffer-local `<Up>`, `<Down>`, `<Home>`, and `<End>` mappings navigate by wrapped visual lines (`gk`, `gj`, `g0`, `g$`) in Normal, Visual, and Insert modes (preserving completion popup navigation), while `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) preserves real-line navigation (`k`, `j`, `0`, `$`).
 
 ## Installation (Vundle)
 
@@ -160,8 +161,27 @@ Use `prose_markdown#math_unicode#statusline()` in your `'statusline'` to display
 set statusline+=%{prose_markdown#math_unicode#statusline()}
 ```
 
+### 4. Visual-Line Prose Navigation
+
+```vim
+" Enable/disable visual-line prose navigation in Markdown buffers (default: 1)
+let g:prose_markdown_nav_enabled = 1
+
+" Set buffer-local wrap display options: wrap, linebreak, nolist, display+=lastline (default: 1)
+let g:prose_markdown_nav_wrap_options = 1
+```
+
+#### Keybindings (Normal, Visual, and Insert modes)
+
+| Key | Action | Modes |
+| :--- | :--- | :--- |
+| `<Up>` / `<Down>` | Move up / down one **visual** line (`gk` / `gj`; navigates completion popup when open in Insert mode) | Normal, Visual, Insert |
+| `<Home>` / `<End>` | Jump to start / end of **visual** line (`g0` / `g$`) | Normal, Visual, Insert |
+| `<M-Up>` / `<M-Down>` | Move up / down one **real** line (`k` / `j`) | Normal, Visual, Insert |
+| `<M-Home>` / `<M-End>` | Jump to start / end of **real** line (`0` / `$`) | Normal, Visual, Insert |
+
 ## Roadmap
 
 - Blockquote (`>`) folding
-- Visual-line prose navigation and French typography helpers
+- French typography helpers
 - Repetition radar and local MyThes synonym lookup

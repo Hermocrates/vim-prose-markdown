@@ -51,3 +51,13 @@ endif
 if !exists('g:prose_markdown_math_symbols')
   let g:prose_markdown_math_symbols = {}
 endif
+
+" Enable/disable visual-line prose navigation in Markdown buffers
+if !exists('g:prose_markdown_nav_enabled')
+  let g:prose_markdown_nav_enabled = 1
+endif
+
+" Set buffer-local wrap display options (wrap, linebreak, nolist, display+=lastline)
+if !exists('g:prose_markdown_nav_wrap_options')
+  let g:prose_markdown_nav_wrap_options = 1
+endif

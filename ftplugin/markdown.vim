@@ -15,3 +15,7 @@ endif
 if get(g:, 'prose_markdown_math_enabled', 1)
   call prose_markdown#math_unicode#setup_buffer()
 endif
+
+if get(g:, 'prose_markdown_nav_enabled', 1)
+  call prose_markdown#navigation#setup_buffer()
+endif

@@ -16,6 +16,7 @@ Licence MIT (voir `LICENSE`).
 - **Recalcul dynamique** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
 - **Formatage et bascule (*toggle*) inline intelligents** : encadre ou désencadre les mots composés (ex. `cloche-pied`, `config.yaml`, `std::vector`) et les sélections visuelles (mono-ligne ou multi-lignes) sans modifier `iskeyword` ni écraser le registre par défaut `"`, tout en conservant la position exacte du curseur.
 - **Mode de saisie mathématique Unicode prédictive** : mode basculable par buffer (`:MdMathToggle`) qui convertit des mots et locutions mathématiques en français en symboles Unicode (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, lettres grecques et hébraïques, opérateurs, relations) via un menu prédictif non intrusif, avec validation instantanée par `<Tab>` et suppression automatique de l'espace précédent pour les opérateurs binaires et suffixes.
+- **Navigation par ligne visuelle** : raccourcis locaux au buffer pour `<Up>`, `<Down>`, `<Home>` et `<End>` permettant de naviguer par lignes visuelles (`gk`, `gj`, `g0`, `g$`) en modes Normal, Visuel et Insertion (tout en préservant la navigation dans le menu prédictif lorsqu'il est ouvert), tandis que `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) conserve la navigation par lignes réelles (`k`, `j`, `0`, `$`).
 
 ## Installation (Vundle)
 
@@ -160,8 +161,27 @@ Appelez `prose_markdown#math_unicode#statusline()` dans votre option `'statuslin
 set statusline+=%{prose_markdown#math_unicode#statusline()}
 ```
 
+### 4. Navigation par ligne visuelle
+
+```vim
+" Active/désactive la navigation par ligne visuelle dans les buffers Markdown (défaut : 1)
+let g:prose_markdown_nav_enabled = 1
+
+" Configure localement l'affichage des paragraphes : wrap, linebreak, nolist, display+=lastline (défaut : 1)
+let g:prose_markdown_nav_wrap_options = 1
+```
+
+#### Raccourcis clavier (modes Normal, Visuel et Insertion)
+
+| Touche | Action | Modes |
+| :--- | :--- | :--- |
+| `<Up>` / `<Down>` | Monter / descendre d'une ligne **visuelle** (`gk` / `gj` ; parcourt le menu de complétion s'il est ouvert en mode Insertion) | Normal, Visuel, Insertion |
+| `<Home>` / `<End>` | Début / fin de ligne **visuelle** (`g0` / `g$`) | Normal, Visuel, Insertion |
+| `<M-Up>` / `<M-Down>` | Monter / descendre d'une ligne **réelle** (`k` / `j`) | Normal, Visuel, Insertion |
+| `<M-Home>` / `<M-End>` | Début / fin de ligne **réelle** (`0` / `$`) | Normal, Visuel, Insertion |
+
 ## Feuille de route
 
 - Pliage des blocs de citation (`>`)
-- Navigation par ligne visuelle et aides à la typographie française
+- Aides à la typographie française
 - Radar de répétitions et recherche locale de synonymes MyThes
