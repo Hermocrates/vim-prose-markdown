@@ -16,7 +16,8 @@ CONTENTS                                             *prose-markdown-contents*
 technical, and literary Markdown writing in Vim. It provides:
 
 - Fast O(N) structural folding for headings, fenced code blocks, nested
-  sub-lists, multi-line blockquotes (`>`), and long single-line paragraphs.
+  sub-lists, multi-line blockquotes (`>`), long single-line paragraphs, and
+  optionally hard-wrapped multi-line paragraphs.
 - External-edit resilient fold persistence stored in `.view/<filename>.folds`.
 - Smart inline wrapping and toggling for compound words and visual selections.
 - Predictive Unicode math input mode for lightweight prose formulas.
@@ -96,6 +97,14 @@ g:prose_markdown_fold_persist (default: 1)
 g:prose_markdown_fold_dir (default: '.view')
     Subdirectory relative to the edited file where `.folds` state files are
     stored.
+
+                                 *'g:prose_markdown_fold_multiline_paragraphs'*
+g:prose_markdown_fold_multiline_paragraphs (default: 0)
+    Enable (1) or disable (0) folding of hard-wrapped multi-line paragraphs
+    (2+ consecutive plain prose lines, including the 1st trailing blank line
+    if present). Disabled by default because |vim-prose-markdown| is designed
+    around single-line logical paragraphs, which make tracking text revisions
+    and diffs much easier.
 
                                                       *'g:prose_markdown_lang'*
 g:prose_markdown_lang (default: 'fr' if |v:lang| starts with 'fr', else 'en')

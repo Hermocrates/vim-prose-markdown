@@ -10,7 +10,7 @@ Licence MIT (voir `LICENSE`).
 
 ## Fonctionnalités
 
-- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées, les blocs de citation multi-lignes (`>`) et les longs paragraphes d'une seule ligne logique, sans dépendance externe.
+- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées, les blocs de citation multi-lignes (`>`), les longs paragraphes d'une seule ligne logique, et en option les paragraphes multi-lignes, sans dépendance externe.
 - **Persistance des plis résiliente aux éditions externes** : enregistre les signatures des plis ouverts (intitulé complet des titres ou 5 premiers mots d'un paragraphe) dans `.view/<fichier>.folds` plutôt que des numéros de ligne fragiles — votre vue est préservée même après une édition sur mobile ou via un éditeur externe.
 - **Affichage épuré aligné à droite** : ferre le texte de la ligne repliée tout à gauche avec un badge `[lignes, niveau]` aligné à droite (localisation `fr` et `en`).
 - **Recalcul dynamique** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
@@ -49,9 +49,14 @@ let g:prose_markdown_fold_persist = 1
 " Sous-répertoire local pour les fichiers .folds (défaut : '.view')
 let g:prose_markdown_fold_dir = '.view'
 
+" Replie les paragraphes multi-lignes (2+ lignes consécutives, défaut : 0)
+let g:prose_markdown_fold_multiline_paragraphs = 0
+
 " Langue du badge de pliage : 'fr' ou 'en' (défaut : détectée depuis v:lang)
 let g:prose_markdown_lang = 'fr'
 ```
+
+*(Pourquoi `g:prose_markdown_fold_multiline_paragraphs` est désactivé par défaut : `vim-prose-markdown` est conçu pour rédiger chaque paragraphe d'un seul tenant sur une ligne logique (avec retour à la ligne visuel), ce qui facilite grandement le suivi des modifications et des diffs — une retouche au milieu d'un paragraphe ne décale pas toutes les lignes suivantes. Activez cette option si vous éditez des fichiers Markdown découpés manuellement en paragraphes multi-lignes.)*
 
 ### 2. Formatage et bascule inline
 

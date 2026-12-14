@@ -16,8 +16,9 @@ SOMMAIRE                                             *prose-markdown-contents*
 l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 
 - Un pliage structurel rapide en O(N) pour les titres, blocs de code,
-  sous-listes imbriquées, blocs de citation multi-lignes (`>`) et longs
-  paragraphes d'une seule ligne logique.
+  sous-listes imbriquées, blocs de citation multi-lignes (`>`), longs
+  paragraphes d'une seule ligne logique, et en option les paragraphes
+  multi-lignes.
 - Une persistance des plis résiliente aux éditions externes, enregistrée dans
   `.view/<fichier>.folds`.
 - Une bascule (*toggle*) intelligente de formatage inline pour les mots
@@ -107,6 +108,14 @@ g:prose_markdown_fold_persist (défaut : 1)
 g:prose_markdown_fold_dir (défaut : '.view')
     Sous-répertoire relatif au fichier édité où sont stockés les fichiers
     d'état `.folds`.
+
+                                 *'g:prose_markdown_fold_multiline_paragraphs'*
+g:prose_markdown_fold_multiline_paragraphs (défaut : 0)
+    Active (1) ou désactive (0) le pliage des paragraphes multi-lignes (2+
+    lignes consécutives de prose, en incluant la 1re ligne vide suivante si
+    présente). Désactivé par défaut car |vim-prose-markdown| est conçu pour
+    des paragraphes rédigés d'un seul tenant sur une ligne logique, ce qui
+    facilite nettement le suivi des changements dans un texte.
 
                                                       *'g:prose_markdown_lang'*
 g:prose_markdown_lang (défaut : 'fr' si |v:lang| commence par 'fr', sinon 'en')

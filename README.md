@@ -10,7 +10,7 @@ MIT License (see `LICENSE`).
 
 ## Features
 
-- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, multi-line blockquotes (`>`), and long single-line paragraphs without external dependencies.
+- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, multi-line blockquotes (`>`), long single-line paragraphs, and optionally hard-wrapped multi-line paragraphs without external dependencies.
 - **External-edit resilient fold persistence**: stores open fold signatures (full headings or first 5 words of a paragraph) in `.view/<filename>.folds` instead of fragile line numbers—preserving your view even after editing files on mobile or external editors.
 - **Clean right-aligned fold display**: left-aligns the folded line text with a right-aligned `[lines, level]` badge (`en` and `fr` localization supported).
 - **Live recalculation**: automatically realigns folds on structural edits or via `:MdFoldRefresh`.
@@ -49,9 +49,14 @@ let g:prose_markdown_fold_persist = 1
 " Local subdirectory for .folds files (default: '.view')
 let g:prose_markdown_fold_dir = '.view'
 
+" Fold hard-wrapped multi-line paragraphs of 2+ consecutive lines (default: 0)
+let g:prose_markdown_fold_multiline_paragraphs = 0
+
 " Fold badge language: 'en' or 'fr' (default: auto-detected from v:lang)
 let g:prose_markdown_lang = 'fr'
 ```
+
+*(Why `g:prose_markdown_fold_multiline_paragraphs` is disabled by default: `vim-prose-markdown` is designed around writing each paragraph on a single logical line with soft wrapping, which makes tracking text revisions and diffs much easier—editing a sentence does not reflow and mark every following line as changed. Enable this option if you work with hard-wrapped Markdown files containing multi-line paragraphs.)*
 
 ### 2. Inline Wrapping & Toggling
 

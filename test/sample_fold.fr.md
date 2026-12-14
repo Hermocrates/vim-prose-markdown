@@ -46,4 +46,8 @@ Un paragraphe juste après le bloc de citation replié.
 > Seconde ligne juste avant un titre.
 ## Notes complémentaires
 
+Ceci est un paragraphe multi-lignes réparti sur
+trois lignes consécutives sans ligne vide à l'intérieur.
+Il reste déplié par défaut et se replie lorsque `g:prose_markdown_fold_multiline_paragraphs = 1`.
+
 Un dernier paragraphe court avant la fin du fichier.

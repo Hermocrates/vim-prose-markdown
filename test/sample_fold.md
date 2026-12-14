@@ -45,5 +45,9 @@ A paragraph right after the folded blockquote.
 > Second line directly before a heading.
 ## Additional Notes
 
+This is a hard-wrapped multi-line paragraph spanning
+three consecutive lines without blank lines inside.
+It remains unfolded by default and folds when `g:prose_markdown_fold_multiline_paragraphs = 1`.
+
 A final short paragraph before the end of the file.
 

@@ -20,6 +20,11 @@ if !exists('g:prose_markdown_fold_dir')
   let g:prose_markdown_fold_dir = '.view'
 endif
 
+" Fold hard-wrapped multi-line paragraphs of 2+ lines (default: 0)
+if !exists('g:prose_markdown_fold_multiline_paragraphs')
+  let g:prose_markdown_fold_multiline_paragraphs = 0
+endif
+
 " Language for fold labels ('fr' or 'en'; auto-detected from v:lang by default)
 if !exists('g:prose_markdown_lang')
   let g:prose_markdown_lang = (v:lang =~? '^fr' ? 'fr' : 'en')
