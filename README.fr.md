@@ -10,7 +10,7 @@ Licence MIT (voir `LICENSE`).
 
 ## Fonctionnalités
 
-- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées et les longs paragraphes d'une seule ligne logique, sans dépendance externe.
+- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées, les blocs de citation multi-lignes (`>`) et les longs paragraphes d'une seule ligne logique, sans dépendance externe.
 - **Persistance des plis résiliente aux éditions externes** : enregistre les signatures des plis ouverts (intitulé complet des titres ou 5 premiers mots d'un paragraphe) dans `.view/<fichier>.folds` plutôt que des numéros de ligne fragiles — votre vue est préservée même après une édition sur mobile ou via un éditeur externe.
 - **Affichage épuré aligné à droite** : ferre le texte de la ligne repliée tout à gauche avec un badge `[lignes, niveau]` aligné à droite (localisation `fr` et `en`).
 - **Recalcul dynamique** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
@@ -182,6 +182,5 @@ let g:prose_markdown_nav_wrap_options = 1
 
 ## Feuille de route
 
-- Pliage des blocs de citation (`>`)
 - Aides à la typographie française
 - Radar de répétitions et recherche locale de synonymes MyThes

@@ -31,6 +31,19 @@ enable_uart=1
 dtoverlay=miniuart-bt
 ```
 
+## Blocs de citation
+
+> Une citation courte sur une seule ligne (doit rester dépliée).
+
+> Première ligne d'un bloc de citation multi-lignes (doit se replier avec la 1re ligne vide suivante).
+> Deuxième ligne du bloc de citation.
+>
+>> Ligne imbriquée dans le même bloc de citation.
+
+Un paragraphe juste après le bloc de citation replié.
+
+> Citation multi-lignes sans ligne vide après.
+> Seconde ligne juste avant un titre.
 ## Notes complémentaires
 
 Un dernier paragraphe court avant la fin du fichier.

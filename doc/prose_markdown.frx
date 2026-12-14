@@ -16,7 +16,8 @@ SOMMAIRE                                             *prose-markdown-contents*
 l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 
 - Un pliage structurel rapide en O(N) pour les titres, blocs de code,
-  sous-listes imbriquées et longs paragraphes d'une seule ligne logique.
+  sous-listes imbriquées, blocs de citation multi-lignes (`>`) et longs
+  paragraphes d'une seule ligne logique.
 - Une persistance des plis résiliente aux éditions externes, enregistrée dans
   `.view/<fichier>.folds`.
 - Une bascule (*toggle*) intelligente de formatage inline pour les mots

@@ -16,7 +16,7 @@ CONTENTS                                             *prose-markdown-contents*
 technical, and literary Markdown writing in Vim. It provides:
 
 - Fast O(N) structural folding for headings, fenced code blocks, nested
-  sub-lists, and long single-line paragraphs.
+  sub-lists, multi-line blockquotes (`>`), and long single-line paragraphs.
 - External-edit resilient fold persistence stored in `.view/<filename>.folds`.
 - Smart inline wrapping and toggling for compound words and visual selections.
 - Predictive Unicode math input mode for lightweight prose formulas.

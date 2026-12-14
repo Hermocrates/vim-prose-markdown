@@ -30,6 +30,19 @@ enable_uart=1
 # Neither should this comment
 dtoverlay=miniuart-bt
 ```
+## Blockquotes
+
+> A short single-line quote (must remain unfolded).
+
+> First line of a multi-line blockquote (must fold with the 1st blank line below).
+> Second line of the blockquote.
+>
+>> Nested line inside the same blockquote.
+
+A paragraph right after the folded blockquote.
+
+> Multi-line quote without a trailing blank line.
+> Second line directly before a heading.
 ## Additional Notes
 
 A final short paragraph before the end of the file.

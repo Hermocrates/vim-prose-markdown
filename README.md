@@ -10,7 +10,7 @@ MIT License (see `LICENSE`).
 
 ## Features
 
-- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, and long single-line paragraphs without external dependencies.
+- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, multi-line blockquotes (`>`), and long single-line paragraphs without external dependencies.
 - **External-edit resilient fold persistence**: stores open fold signatures (full headings or first 5 words of a paragraph) in `.view/<filename>.folds` instead of fragile line numbers—preserving your view even after editing files on mobile or external editors.
 - **Clean right-aligned fold display**: left-aligns the folded line text with a right-aligned `[lines, level]` badge (`en` and `fr` localization supported).
 - **Live recalculation**: automatically realigns folds on structural edits or via `:MdFoldRefresh`.
@@ -182,6 +182,5 @@ let g:prose_markdown_nav_wrap_options = 1
 
 ## Roadmap
 
-- Blockquote (`>`) folding
 - French typography helpers
 - Repetition radar and local MyThes synonym lookup

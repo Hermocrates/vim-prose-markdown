@@ -22,7 +22,7 @@ function! prose_markdown#get_fold_level(lnum) abort
   return b:prose_md_fold_levels[a:lnum - 1]
 endfunction
 
-" Single-pass O(N) fold level computation for headings, code blocks, nested lists, and long paragraphs
+" Single-pass O(N) fold level computation for headings, code blocks, nested lists, blockquotes, and long paragraphs
 function! prose_markdown#compute_folds() abort
   if &filetype !=# 'markdown'
     return
@@ -36,6 +36,7 @@ function! prose_markdown#compute_folds() abort
   let l:gutter = (&number || &relativenumber ? max([&numberwidth, len(string(l:total)) + 1]) : 0) + &foldcolumn
   let l:max_width = winwidth(0) - l:gutter - 2
   let l:list_re = '^\s*\([*+-]\|\d\+[.)]\)\s'
+  let l:quote_re = '^\s*>'
   let l:list_stack = []
 
   let l:i = 0
@@ -101,7 +102,27 @@ function! prose_markdown#compute_folds() abort
 
     let l:list_stack = []
 
-    " 4. Long single-line paragraphs (> 1 visual line) followed by a blank line
+    " 4. Blockquotes (>): fold blocks of 2+ lines, including the 1st trailing blank line if present
+    if l:line =~# l:quote_re
+      let l:j = l:i
+      while l:j + 1 < l:total && l:lines[l:j + 1] =~# l:quote_re
+        let l:j += 1
+      endwhile
+      if l:j > l:i
+        let l:levels[l:i] = 'a1'
+        let l:starts[l:i] = 1
+        if l:j + 1 < l:total && l:lines[l:j + 1] =~# '^\s*$'
+          let l:levels[l:j + 1] = 's1'
+          let l:i = l:j + 2
+        else
+          let l:levels[l:j] = 's1'
+          let l:i = l:j + 1
+        endif
+        continue
+      endif
+    endif
+
+    " 5. Long single-line paragraphs (> 1 visual line) followed by a blank line
     if l:line !~# '^\s*$' && strdisplaywidth(l:line) > l:max_width && l:next =~# '^\s*$'
       let l:levels[l:i] = 'a1'
       let l:starts[l:i] = 1
@@ -160,10 +181,10 @@ function! s:get_fold_state_file() abort
   return l:dir . expand('%:t') . '.folds'
 endfunction
 
-" Generate resilient text signature (full heading, fence+first line, or first 5 words)
+" Generate resilient text signature (full heading, fence+first line, bare quote+next line, or first 5 words)
 function! s:get_line_signature(lnum) abort
   let l:line = getline(a:lnum)
-  if l:line =~# '^\s*\(```\|\~\~\~\)'
+  if l:line =~# '^\s*\(```\|\~\~\~\)' || l:line =~# '^\s*>\s*$'
     return l:line . ' | ' . strcharpart(getline(a:lnum + 1), 0, 30)
   endif
   if l:line =~# '^#\+\s'
