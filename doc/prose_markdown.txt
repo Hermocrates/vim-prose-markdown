@@ -264,6 +264,13 @@ g:prose_markdown_table_auto_nowrap (default: 1)
     single line, and restore `'wrap'` automatically upon leaving the table or
     entering Insert mode.
 
+                                    *'g:prose_markdown_table_syntax_enabled'*
+g:prose_markdown_table_syntax_enabled (default: 0)
+    Enable (1) or disable (0) lightweight O(n) syntax highlighting for
+    Markdown pipe tables (`ProseMarkdownTableHeader` in bold,
+    `ProseMarkdownTablePipe`, `ProseMarkdownTableSeparator`,
+    `ProseMarkdownTableAlign`) without catastrophic backtracking.
+
 ==============================================================================
 5. STATUSLINE HELPERS                              *prose-markdown-statusline*
 

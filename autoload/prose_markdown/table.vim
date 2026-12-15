@@ -1023,10 +1023,32 @@ function! prose_markdown#table#toggle() abort
 endfunction
 
 " ============================================================================
+" Optional lightweight O(n) syntax highlighting for Markdown pipe tables
+" ============================================================================
+function! prose_markdown#table#setup_syntax() abort
+  if !get(g:, 'prose_markdown_table_syntax_enabled', 0) || !exists('g:syntax_on')
+    return
+  endif
+
+  " Strictly anchored O(n) rules: zero catastrophic backtracking
+  syntax match ProseMarkdownTableRow /^\s*|.*|\s*$/ contains=ProseMarkdownTablePipe,@markdownInline,@Spell
+  syntax match ProseMarkdownTableHeader /^\s*|.*|\s*\ze\n\s*|\%(\s*:\?-\+:\?\s*|\)\+\s*$/ contains=ProseMarkdownTablePipe,@markdownInline,@Spell
+  syntax match ProseMarkdownTablePipe /\%(\\\)\@<!|/ contained
+  syntax match ProseMarkdownTableSeparator /^\s*|\%(\s*:\?-\+:\?\s*|\)\+\s*$/ contains=ProseMarkdownTablePipe,ProseMarkdownTableAlign
+  syntax match ProseMarkdownTableAlign /:/ contained
+
+  highlight default ProseMarkdownTableHeader term=bold cterm=bold gui=bold
+  highlight default link ProseMarkdownTablePipe Delimiter
+  highlight default link ProseMarkdownTableSeparator Comment
+  highlight default link ProseMarkdownTableAlign Special
+endfunction
+
+" ============================================================================
 " Buffer-local setup called from ftplugin/markdown.vim
 " ============================================================================
 function! prose_markdown#table#setup_buffer() abort
   call s:EnsureHighlightAndPropType()
+  call prose_markdown#table#setup_syntax()
 
   command! -buffer MdTableToggle     call prose_markdown#table#toggle()
   command! -buffer MdTableAlign      call prose_markdown#table#align()
@@ -1066,6 +1088,7 @@ function! prose_markdown#table#setup_buffer() abort
 
   augroup ProseMarkdownTables
     autocmd! * <buffer>
+    autocmd Syntax <buffer> call prose_markdown#table#setup_syntax()
     autocmd BufWinEnter,WinEnter,VimResized <buffer> call prose_markdown#table#refresh_overlays()
     autocmd CursorMoved <buffer> call prose_markdown#table#on_cursor_moved()
     autocmd InsertEnter <buffer> call prose_markdown#table#on_insert_enter()

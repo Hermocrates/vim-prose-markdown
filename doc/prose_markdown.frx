@@ -279,6 +279,13 @@ g:prose_markdown_table_auto_nowrap (défaut : 1)
     rangée sur une seule ligne, puis restaure `'wrap'` automatiquement dès la
     sortie du tableau ou l'entrée en mode Insertion.
 
+                                    *'g:prose_markdown_table_syntax_enabled'*
+g:prose_markdown_table_syntax_enabled (défaut : 0)
+    Active (1) ou désactive (0) une coloration syntaxique légère en O(n) pour
+    les tableaux Markdown (`ProseMarkdownTableHeader` en gras,
+    `ProseMarkdownTablePipe`, `ProseMarkdownTableSeparator`,
+    `ProseMarkdownTableAlign`), sans backtracking catastrophique.
+
 ==============================================================================
 5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*
 

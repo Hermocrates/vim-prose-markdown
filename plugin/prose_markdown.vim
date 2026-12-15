@@ -116,3 +116,8 @@ endif
 if !exists('g:prose_markdown_table_auto_nowrap')
   let g:prose_markdown_table_auto_nowrap = 1
 endif
+
+" Enable/disable lightweight O(n) syntax highlighting for Markdown pipe tables (default: 0)
+if !exists('g:prose_markdown_table_syntax_enabled')
+  let g:prose_markdown_table_syntax_enabled = 0
+endif

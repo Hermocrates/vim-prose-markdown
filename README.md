@@ -222,6 +222,9 @@ let g:prose_markdown_table_truncate_left_char  = '◂'
 
 " Temporarily switch to 'nowrap' while cursor is inside a wide aligned table so Conceal renders on 1 line per row (default: 1)
 let g:prose_markdown_table_auto_nowrap = 1
+
+" Enable lightweight O(n) syntax highlighting for Markdown pipe tables (default: 0)
+let g:prose_markdown_table_syntax_enabled = 0
 ```
 
 - **GFM-safe visual truncation**: when an aligned table exceeds the available width, short columns keep their natural width and remaining width is shared across wide columns. Overflowing cells are hidden visually using Vim `Conceal` + virtual text (`ProseMarkdownTableTruncate`, red by default) without ever modifying the underlying Markdown file. Entering Insert mode temporarily reveals the raw cell for clean editing.

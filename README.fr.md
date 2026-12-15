@@ -222,6 +222,9 @@ let g:prose_markdown_table_truncate_left_char  = '◂'
 
 " Passe temporairement en 'nowrap' lorsque le curseur est dans un tableau aligné large afin que Conceal tienne sur 1 ligne par rangée (défaut : 1)
 let g:prose_markdown_table_auto_nowrap = 1
+
+" Active une coloration syntaxique légère en O(n) pour les tableaux Markdown (défaut : 0)
+let g:prose_markdown_table_syntax_enabled = 0
 ```
 
 - **Troncature visuelle sans perte (100 % GFM)** : lorsqu'un tableau aligné dépasse la largeur disponible, les colonnes courtes conservent leur largeur naturelle et l'espace restant est réparti entre les colonnes larges. L'excédent est masqué visuellement via `Conceal` + texte virtuel (`ProseMarkdownTableTruncate`, rouge par défaut) sans jamais modifier le texte réel du fichier. L'entrée en mode Insertion révèle automatiquement le texte brut pour l'édition.
