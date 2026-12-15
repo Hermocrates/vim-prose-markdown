@@ -237,22 +237,34 @@ function! s:get_fold_state_file() abort
   return l:dir . expand('%:t') . '.folds'
 endfunction
 
-" Generate resilient text signature (full heading, fence+first line, bare quote+next line, or first 5 words)
+" Generate resilient text signature using g:prose_markdown_fold_sig_words
+" (0 = exact full-line match; N > 0 = first N words for non-heading fold starts)
 function! s:get_line_signature(lnum) abort
   let l:line = getline(a:lnum)
+  let l:sig_words = get(g:, 'prose_markdown_fold_sig_words', 5)
   if l:line =~# '^\s*\(```\|\~\~\~\)' || l:line =~# '^\s*>\s*$'
-    return l:line . ' | ' . strcharpart(getline(a:lnum + 1), 0, 30)
+    let l:next_line = getline(a:lnum + 1)
+    if l:sig_words <= 0
+      return l:line . ' | ' . l:next_line
+    endif
+    return l:line . ' | ' . strcharpart(l:next_line, 0, 30)
   endif
-  if l:line =~# '^#\+\s'
+  if l:line =~# '^#\+\s' || l:sig_words <= 0
     return l:line
   endif
   let l:words = split(l:line, '\s\+')
-  return join(l:words[0:4], ' ')
+  return join(l:words[0 : l:sig_words - 1], ' ')
 endfunction
 
 " Persist signatures of currently open fold headers to disk
+" Skips unsaved modified buffers (e.g. :q!) and buffers not yet written to disk
 function! prose_markdown#save_folds() abort
-  if &filetype !=# 'markdown' || !get(g:, 'prose_markdown_fold_persist', 1) || !exists('b:prose_md_fold_starts')
+  if &filetype !=# 'markdown'
+        \ || !get(g:, 'prose_markdown_fold_persist', 1)
+        \ || !exists('b:prose_md_fold_starts')
+        \ || &modified
+        \ || empty(expand('%'))
+        \ || !filereadable(expand('%:p'))
     return
   endif
 

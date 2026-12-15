@@ -56,6 +56,9 @@ let g:prose_markdown_fold_persist = 1
 " Local subdirectory for .folds files (default: '.view')
 let g:prose_markdown_fold_dir = '.view'
 
+" Leading words used for fold start signatures: N > 0 = first N words, 0 = full line (default: 5)
+let g:prose_markdown_fold_sig_words = 5
+
 " Fold hard-wrapped multi-line paragraphs of 2+ consecutive lines (default: 0)
 let g:prose_markdown_fold_multiline_paragraphs = 0
 

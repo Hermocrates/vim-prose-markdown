@@ -8,11 +8,11 @@ Appuyez deux fois sur `<Leader>t` à l'intérieur du tableau ci-dessous :
 - 1er appui : aligne toutes les colonnes selon gauche (`:---`), centré (`:---:`), droite (`---:`) et défaut (`---` → gauche), y compris avec accents français et symboles Unicode.
 - 2e appui : repasse en forme ultra-condensée (`|a|b|`) par défaut (`g:prose_markdown_table_compact_spaces = 0`), tout en conservant les `:` d'alignement.
 
-|Élément|Symbole|Quantité|Remarques|
+|élément|symbole|quantité|remarques|
 |:---|:---:|---:|---|
-|Intégrale|∫|12|Fonction continue|
-|Appartenance|∈|1024|x ∈ ℝ et `a | b`|
-|Échappement|α \| β|7|Guillemets « français »|
+|intégrale|∫|12|fonction continue|
+|appartenance|∈|1024|x ∈ ℝ et `a | b`|
+|échappement|α \| β|7|guillemets « français »|
 
 ## 2. Tableau large avec troncature visuelle (`▸` / `◂`) et popup flottant
 
@@ -24,7 +24,7 @@ Placez le curseur dans le tableau ci-dessous et appuyez sur `<Leader>t` :
 - Appuyez sur `<Leader>c` sur n'importe quelle cellule pour afficher/masquer son contenu complet dans un popup flottant ; fermez-le avec `<Esc>`, `<Leader>c`, ou en quittant la cellule.
 - Passez en mode Insertion (`i`) : la troncature disparaît temporairement pour éditer le texte brut, puis revient en sortant (`<Esc>`).
 
-|ID|Code|Description|Détail aligné à droite|
+|ID|code|description|détail aligné à droite|
 |:---|:---:|---|---:|
 |1|OK|Entrée courte|42|
 |2|WARN|Ceci est une description volontairement très longue qui dépasse largement le budget de largeur de colonne dans un terminal classique afin de déclencher la troncature visuelle|Une remarque très longue alignée à droite qui est tronquée par la gauche avec un triangle rouge|

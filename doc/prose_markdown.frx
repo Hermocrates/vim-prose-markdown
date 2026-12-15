@@ -150,7 +150,17 @@ g:prose_markdown_fold_persist (défaut : 1)
                                                   *'g:prose_markdown_fold_dir'*
 g:prose_markdown_fold_dir (défaut : '.view')
     Sous-répertoire relatif au fichier édité où sont stockés les fichiers
-    d'état `.folds`.
+    d'état `.folds`. L'état des plis est enregistré à la sauvegarde (`:w`,
+    |BufWritePost|) ainsi qu'à la fermeture d'un buffer non modifié
+    (|BufWinLeave|) ; quitter sans enregistrer (`:q!`) ne modifie pas le
+    fichier `.folds`.
+
+                                            *'g:prose_markdown_fold_sig_words'*
+g:prose_markdown_fold_sig_words (défaut : 5)
+    Nombre de premiers mots de la 1re ligne d'un pli utilisés pour reconnaître
+    les plis ouverts lors de la sauvegarde, restauration ou mise à jour.
+    Affectez `0` pour exiger une correspondance exacte sur toute la ligne (les
+    titres correspondent toujours sur toute la ligne).
 
                                  *'g:prose_markdown_fold_multiline_paragraphs'*
 g:prose_markdown_fold_multiline_paragraphs (défaut : 0)

@@ -56,6 +56,9 @@ let g:prose_markdown_fold_persist = 1
 " Sous-répertoire local pour les fichiers .folds (défaut : '.view')
 let g:prose_markdown_fold_dir = '.view'
 
+" Nombre de premiers mots utilisés comme signature d'un pli : N > 0 = N premiers mots, 0 = ligne complète (défaut : 5)
+let g:prose_markdown_fold_sig_words = 5
+
 " Replie les paragraphes multi-lignes (2+ lignes consécutives, défaut : 0)
 let g:prose_markdown_fold_multiline_paragraphs = 0
 

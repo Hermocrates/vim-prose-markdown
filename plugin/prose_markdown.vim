@@ -20,6 +20,12 @@ if !exists('g:prose_markdown_fold_dir')
   let g:prose_markdown_fold_dir = '.view'
 endif
 
+" Number of leading words used to match fold start lines when persisting/refreshing
+" folds (default: 5; set to 0 to require an exact full-line match)
+if !exists('g:prose_markdown_fold_sig_words')
+  let g:prose_markdown_fold_sig_words = 5
+endif
+
 " Fold hard-wrapped multi-line paragraphs of 2+ lines (default: 0)
 if !exists('g:prose_markdown_fold_multiline_paragraphs')
   let g:prose_markdown_fold_multiline_paragraphs = 0
@@ -32,7 +38,7 @@ endif
 
 augroup ProseMarkdownFolds
   autocmd!
-  autocmd BufWinLeave *.md call prose_markdown#save_folds()
+  autocmd BufWritePost,BufWinLeave *.md call prose_markdown#save_folds()
   autocmd BufWinEnter *.md call prose_markdown#restore_folds()
   autocmd FileChangedShellPost *.md call prose_markdown#restore_folds()
   autocmd TextChanged,InsertLeave,VimResized *.md call prose_markdown#refresh_folds()
