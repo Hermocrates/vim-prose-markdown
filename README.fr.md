@@ -19,6 +19,7 @@ Licence MIT (voir `LICENSE`).
 - **Navigation par ligne visuelle** : raccourcis locaux au buffer pour `<Up>`, `<Down>`, `<Home>` et `<End>` permettant de naviguer par lignes visuelles (`gk`, `gj`, `g0`, `g$`) en modes Normal, Visuel et Insertion (tout en préservant la navigation dans le menu prédictif lorsqu'il est ouvert), tandis que `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) conserve la navigation par lignes réelles (`k`, `j`, `0`, `$`).
 - **Alignement et troncature visuelle des tableaux Markdown** : bascule en un raccourci (`<Leader>t`) entre forme alignée et forme condensée en respectant les alignements GFM (gauche, droite, centré), les largeurs Unicode et la largeur de la fenêtre — les cellules trop chargées sont tronquées visuellement avec un triangle rouge `▸`/`◂` (sans jamais altérer le fichier Markdown), parcourables cellule par cellule avec `<Tab>`/`<S-Tab>` (en préservant les raccourcis `.vimrc` hors tableau), et affichables en entier à la demande dans un popup flottant via `<Leader>c` (fermé par `<Esc>`, `<Leader>c` ou en quittant la cellule).
 - **Gestion ergonomique des niveaux de titres** : ajuste les niveaux de titres Markdown (`#`–`######`) avec `<Leader>h` / `<Leader>H` (et `<C-g>h` / `<C-g>H` en mode Insertion) tout en conservant la position du curseur et le mode Insertion — prend en charge un sous-mode répétable transitoire (`<Leader>hhhH`, `1`–`6`, `0` sans retaper `<Leader>`, toute autre touche sortant et s'exécutant normalement), l'accès direct/bascule par `[count]` (`1<Leader>h`–`6<Leader>h`) ainsi que le décalage de toute une section en mode Visuel (en ignorant la prose et les commentaires `#` dans les blocs de code clôturés).
+- **Bascule intelligente des paragraphes (monoligne ↔ multi-lignes)** : bascule en un raccourci (`<Leader>p` / `:MdParaToggle`, avec largeur `[count]` optionnelle) entre paragraphes monolignes et paragraphes multi-lignes sans double-espaces dus à `'joinspaces'` ni écrasement des registres — conserve la position exacte du curseur au caractère près, respecte les espaces insécables françaises (`\u00a0`, `\u202f`) et le code inline, gère les citations (`>`) et éléments de liste avec retrait suspendu, et ignore titres, tableaux et blocs de code clôturés.
 
 ## Installation (Vundle)
 
@@ -42,6 +43,7 @@ Puis exécutez `:PluginInstall`.
 | `:MdTableCellToggle` | Affiche ou masque un popup flottant contenant le texte complet de la cellule courante (`<Esc>` ou quitter la cellule le ferme). |
 | `:MdTableNextCell` | Passe au début de la cellule suivante du tableau en mode Normal (saute la ligne séparatrice). |
 | `:MdTablePrevCell` | Revient au début de la cellule précédente du tableau en mode Normal (saute la ligne séparatrice). |
+| `:[range]MdParaToggle [largeur]` | Bascule le paragraphe Markdown courant (ou chaque paragraphe dans `[range]`, ex. `:%MdParaToggle`) entre forme monoligne et forme multi-lignes. Préciser `[largeur]` découpe/reforme explicitement à `[largeur]` colonnes. |
 
 ## Configuration
 
@@ -264,6 +266,28 @@ let g:prose_markdown_heading_repeat = 1
 
 - **Sous-mode répétable transitoire** : appuyez une seule fois sur `<Leader>h`, puis enchaînez directement `h`, `H`, `1`–`6` ou `0` (ex. `<Leader>hhh` → `###`, `<Leader>hhhhH` → `###`). Appuyer sur `<Esc>`/`<CR>` ou **n'importe quelle autre touche** (`<Down>`, `o`, `A`, `i`, `:`, etc.) quitte immédiatement le sous-mode et exécute cette touche normalement. Affectez `let g:prose_markdown_heading_repeat = 0` pour le désactiver.
 - **Mode Visuel intelligent** : lorsqu'une sélection visuelle contient déjà des titres, `<Leader>h` / `<Leader>H` ne décale que ces titres (en préservant les paragraphes normaux et les commentaires `#` dans les blocs de code clôturés, tout en mémorisant les lignes ciblées pendant la répétition afin qu'un retour arrière `H` puis `h` restaure les titres H1). Si la sélection ne contient aucun titre, `<Leader>h` (ou `[count]<Leader>h`) transforme les lignes non vides sélectionnées en titres.
+
+### 7. Bascule des paragraphes (monoligne ↔ multi-lignes)
+
+```vim
+" Active/désactive la commande et le raccourci de bascule de paragraphe (défaut : 1)
+let g:prose_markdown_para_enabled = 1
+
+" Raccourci Normal/Visuel pour basculer entre monoligne et multi-lignes ('' pour désactiver)
+let g:prose_markdown_para_toggle_key = '<Leader>p'
+
+" Largeur cible pour le découpage : 0 = 'textwidth' du buffer (ou 80 si 0), >0 = colonnes explicites
+let g:prose_markdown_para_width = 0
+```
+
+#### Raccourci clavier (modes Normal et Visuel)
+
+| Touche | Action | Modes |
+| :--- | :--- | :--- |
+| `<Leader>p` | Bascule le paragraphe courant entre monoligne (soudé sans double-espaces `'joinspaces'`) et multi-lignes. En mode Visuel, soude tous les paragraphes si au moins un est multi-lignes, sinon les découpe tous. Accepte `[count]` pour imposer le découpage/reformatage à `[count]` colonnes (ex. `72<Leader>p`). | Normal, Visuel |
+
+- **Curseur exact et typographie préservée** : conserve l'emplacement exact du curseur dans le texte lors des soudures et découpages, calcule les largeurs d'affichage UTF-8 (`strdisplaywidth`), ne coupe jamais sur les espaces insécables françaises (`\u00a0`, `\u202f`), préserve les segments de code inline (`` `...` ``) et ne touche ni au registre par défaut `"` ni à la recherche `/`.
+- **Respect de la structure Markdown** : fonctionne sur les paragraphes simples, les citations (`>` reconduit sur chaque ligne) et les éléments de liste (`-`, `*`, `+`, `1.`, `- [ ]` avec retrait suspendu), sans jamais fusionner ni altérer les titres, blocs de code clôturés, tableaux pipe ou lignes horizontales.
 
 ## Feuille de route
 

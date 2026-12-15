@@ -27,3 +27,7 @@ endif
 if get(g:, 'prose_markdown_heading_enabled', 1)
   call prose_markdown#heading#setup_buffer()
 endif
+
+if get(g:, 'prose_markdown_para_enabled', 1)
+  call prose_markdown#paragraph#setup_buffer()
+endif

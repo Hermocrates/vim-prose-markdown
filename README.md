@@ -19,6 +19,7 @@ MIT License (see `LICENSE`).
 - **Visual-line prose navigation**: buffer-local `<Up>`, `<Down>`, `<Home>`, and `<End>` mappings navigate by wrapped visual lines (`gk`, `gj`, `g0`, `g$`) in Normal, Visual, and Insert modes (preserving completion popup navigation), while `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) preserves real-line navigation (`k`, `j`, `0`, `$`).
 - **Smart Markdown table alignment & visual truncation**: one-key toggle (`<Leader>t`) between aligned and compact pipe tables respecting GFM column alignments (left, right, centered), Unicode display widths, and window width budgets—overflowing cells are visually truncated with a red `▸`/`◂` indicator (never altering the Markdown file), navigated cell-by-cell with `<Tab>`/`<S-Tab>` (preserving user mappings outside tables), and previewed on demand in a floating popup via `<Leader>c` (dismissed with `<Esc>`, `<Leader>c`, or leaving the cell).
 - **Ergonomic heading level controls**: adjust Markdown ATX heading levels (`#`–`######`) with `<Leader>h` / `<Leader>H` (and `<C-g>h` / `<C-g>H` in Insert mode) while keeping cursor position and Insert mode intact—supports a transient repeatable submode (`<Leader>hhhH`, `1`–`6`, `0` without retyping `<Leader>`, with seamless key passthrough), direct `[count]` level setting/toggling (`1<Leader>h`–`6<Leader>h`), and bulk section shifting in Visual mode (ignoring prose and `#` comments inside fenced code blocks).
+- **Markdown-aware paragraph toggle (single-line ↔ multi-line)**: one-key toggle (`<Leader>p` / `:MdParaToggle`, with optional `[count]` column width) between single-line and hard-wrapped multi-line paragraphs without `'joinspaces'` double spaces or register clobbering—preserves exact character-level cursor position across wraps/joins, respects French non-breaking spaces (`\u00a0`, `\u202f`) and inline code spans, handles blockquotes (`>`) and list items with hanging indents, and safely skips headings, tables, and fenced code blocks.
 
 ## Installation (Vundle)
 
@@ -42,6 +43,7 @@ Then run `:PluginInstall`.
 | `:MdTableCellToggle` | Toggle a floating popup showing the full content of the current table cell (`<Esc>` or leaving the cell closes it). |
 | `:MdTableNextCell` | Move to the start of the next table cell in Normal mode (skips separator row). |
 | `:MdTablePrevCell` | Move to the start of the previous table cell in Normal mode (skips separator row). |
+| `:[range]MdParaToggle [width]` | Toggle the current Markdown paragraph (or every paragraph in `[range]`, e.g. `:%MdParaToggle`) between single-line and hard-wrapped multi-line form. Passing `[width]` explicitly wraps/reflows to `[width]` columns. |
 
 ## Configuration
 
@@ -264,6 +266,28 @@ let g:prose_markdown_heading_repeat = 1
 
 - **Transient repeatable submode**: press `<Leader>h` once, then chain `h`, `H`, `1`–`6`, or `0` directly (e.g. `<Leader>hhh` → `###`, `<Leader>hhhhH` → `###`). Pressing `<Esc>`/`<CR>` or **any other key** (`<Down>`, `o`, `A`, `i`, `:`, etc.) exits immediately and executes that key normally. Set `g:prose_markdown_heading_repeat = 0` to disable.
 - **Smart Visual mode**: when a Visual selection already contains headings, `<Leader>h` / `<Leader>H` shifts only those headings (leaving prose paragraphs and `#` comments inside fenced code blocks untouched, and keeping the same target lines throughout a repeat session so `H` followed by `h` cleanly restores H1 headings). When the selection contains no headings, `<Leader>h` (or `[count]<Leader>h`) promotes non-blank selected lines into headings.
+
+### 7. Paragraph Toggle (Single-Line ↔ Multi-Line)
+
+```vim
+" Enable/disable Markdown paragraph toggle command and keybinding (default: 1)
+let g:prose_markdown_para_enabled = 1
+
+" Normal/Visual-mode keybinding to toggle paragraph wrapping ('' to disable)
+let g:prose_markdown_para_toggle_key = '<Leader>p'
+
+" Target wrap width for splitting: 0 = buffer 'textwidth' (or 80 if 0), >0 = explicit columns
+let g:prose_markdown_para_width = 0
+```
+
+#### Keybinding (Normal and Visual modes)
+
+| Key | Action | Modes |
+| :--- | :--- | :--- |
+| `<Leader>p` | Toggle the current paragraph between single-line (joined without `'joinspaces'` double spaces) and hard-wrapped multi-line form. In Visual mode, joins all paragraphs if any is multi-line, or splits all if all are single-line. Accepts `[count]` to force wrapping/reflowing to `[count]` columns (e.g. `72<Leader>p`). | Normal, Visual |
+
+- **Exact cursor & typography preservation**: tracks your exact character offset inside the paragraph across splits and joins, preserves UTF-8 display widths, never splits on French non-breaking spaces (`\u00a0`, `\u202f`), keeps inline code spans (`` `...` ``) intact, and never modifies the default register `"` or search history `/`.
+- **Markdown-aware boundaries**: works cleanly on plain paragraphs, blockquotes (`>` prefixes preserved on every line), and list items (`-`, `*`, `+`, `1.`, `- [ ]` with hanging indentation), while safely leaving headings, fenced code blocks, pipe tables, and horizontal rules untouched.
 
 ## Roadmap
 

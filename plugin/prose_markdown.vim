@@ -155,3 +155,18 @@ endif
 if !exists('g:prose_markdown_heading_repeat')
   let g:prose_markdown_heading_repeat = 1
 endif
+
+" Enable/disable Markdown paragraph single-line / multi-line toggle
+if !exists('g:prose_markdown_para_enabled')
+  let g:prose_markdown_para_enabled = 1
+endif
+
+" Normal/Visual-mode keybinding to toggle paragraph wrapping ('' to disable)
+if !exists('g:prose_markdown_para_toggle_key')
+  let g:prose_markdown_para_toggle_key = '<Leader>p'
+endif
+
+" Target wrap width for splitting paragraphs: 0 = buffer 'textwidth' (or 80 if 0), >0 = explicit columns
+if !exists('g:prose_markdown_para_width')
+  let g:prose_markdown_para_width = 0
+endif

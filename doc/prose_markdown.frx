@@ -32,6 +32,10 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
   `<Leader>H`, accès direct/bascule par `[count]`, `<C-g>h` / `<C-g>H` en mode
   Insertion, et décalage de sections en mode Visuel respectant les blocs de
   code clôturés).
+- Une bascule intelligente des paragraphes Markdown (`<Leader>p`,
+  `:MdParaToggle`) entre forme monoligne et multi-lignes avec suivi exact du
+  curseur, préservation des espaces insécables françaises et sans
+  double-espaces.
 
 ==============================================================================
 2. COMMANDES                                          *prose-markdown-commands*
@@ -87,6 +91,14 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 :MdTablePrevCell
     Revient au début de la cellule précédente du tableau courant (en sautant
     la ligne séparatrice). Préserve tout raccourci existant hors tableau.
+
+                                                               *:MdParaToggle*
+:[range]MdParaToggle [largeur]
+    Bascule le paragraphe Markdown courant (ou chaque paragraphe dans
+    `[range]`, ex. `:%MdParaToggle`) entre forme monoligne et multi-lignes
+    sans double-espaces (`'joinspaces'`). Préciser `[largeur]` découpe ou
+    reforme explicitement à `[largeur]` colonnes. Conserve la position exacte
+    du curseur, les espaces insécables françaises et le code inline.
 
 ==============================================================================
 3. RACCOURCIS CLAVIER                                *prose-markdown-mappings*
@@ -148,6 +160,13 @@ Gestion des niveaux de titres (modes Normal, Visuel et Insertion) :
               blocs de code clôturés
   <C-g>h      Ajoute un `#` en mode Insertion sans quitter le mode Insertion
   <C-g>H      Retire un `#` en mode Insertion sans quitter le mode Insertion
+
+Bascule des paragraphes (modes Normal et Visuel) :
+  <Leader>p   Bascule le paragraphe courant entre forme monoligne et
+              multi-lignes (en mode Visuel, soude tout si au moins un
+              paragraphe est multi-lignes, sinon découpe tout). Accepte
+              `[count]` pour imposer le découpage/reformatage à `[count]`
+              colonnes (ex. `72<Leader>p`)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -350,6 +369,25 @@ g:prose_markdown_heading_repeat (défaut : 1)
     `1`-`6` ou `0` sans retaper `<Leader>`. Appuyer sur `<Esc>`, `<CR>` ou
     toute autre touche quitte immédiatement le sous-mode et exécute cette
     touche normalement.
+
+Bascule des paragraphes ~
+
+                                               *'g:prose_markdown_para_enabled'*
+g:prose_markdown_para_enabled (défaut : 1)
+    Active (1) ou désactive (0) la commande et le raccourci de bascule de
+    paragraphe dans les buffers Markdown.
+
+                                            *'g:prose_markdown_para_toggle_key'*
+g:prose_markdown_para_toggle_key (défaut : '<Leader>p')
+    Raccourci en modes Normal/Visuel pour basculer les paragraphes entre forme
+    monoligne et multi-lignes. Affectez `''` pour le désactiver.
+
+                                                 *'g:prose_markdown_para_width'*
+g:prose_markdown_para_width (défaut : 0)
+    Largeur cible en colonnes pour le découpage : `0` utilise le `'textwidth'`
+    du buffer (ou `80` si `'textwidth'` vaut `0`), et `> 0` fixe une largeur
+    explicite. Surchargeable à la volée via `[count]` (ex. `72<Leader>p`) ou
+    `:MdParaToggle 72`.
 
 ==============================================================================
 5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*

@@ -27,6 +27,9 @@ technical, and literary Markdown writing in Vim. It provides:
 - Ergonomic Markdown ATX heading level controls (`<Leader>h` / `<Leader>H`,
   `[count]` direct setting/toggling, Insert-mode `<C-g>h` / `<C-g>H`, and
   code-block-aware Visual section shifting).
+- Markdown-aware paragraph toggle (`<Leader>p`, `:MdParaToggle`) between
+  single-line and hard-wrapped multi-line form with exact cursor tracking,
+  French non-breaking space preservation, and zero double-space artifacts.
 
 ==============================================================================
 2. COMMANDS                                          *prose-markdown-commands*
@@ -79,6 +82,14 @@ technical, and literary Markdown writing in Vim. It provides:
     Jump to the start of the previous cell in the current Markdown table
     (skipping the separator row). Preserves any pre-existing mapping outside
     tables.
+
+                                                               *:MdParaToggle*
+:[range]MdParaToggle [width]
+    Toggle the current Markdown paragraph (or every paragraph in `[range]`,
+    e.g. `:%MdParaToggle`) between single-line and hard-wrapped multi-line
+    form without `'joinspaces'` double spaces. When `[width]` is given,
+    explicitly wraps/reflows to `[width]` columns. Preserves exact cursor
+    position, French non-breaking spaces, and inline code spans.
 
 ==============================================================================
 3. MAPPINGS                                          *prose-markdown-mappings*
@@ -137,6 +148,12 @@ Heading Level Controls (Normal, Visual, and Insert modes):
               fenced code blocks
   <C-g>h      Add one `#` in Insert mode without leaving Insert mode
   <C-g>H      Remove one `#` in Insert mode without leaving Insert mode
+
+Paragraph Toggle (Normal and Visual modes):
+  <Leader>p   Toggle the current paragraph between single-line and hard-wrapped
+              multi-line form (in Visual mode, joins all if any is multi-line,
+              else splits all). Accepts `[count]` to explicitly wrap/reflow to
+              `[count]` columns (e.g. `72<Leader>p`)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -328,6 +345,25 @@ g:prose_markdown_heading_repeat (default: 1)
     press `h` / `H` (or the base char of your custom mapping), `1`-`6`, or `0`
     repeatedly without retyping `<Leader>`. Pressing `<Esc>`, `<CR>`, or any
     other key exits immediately and executes that key normally.
+
+Paragraph Toggle ~
+
+                                               *'g:prose_markdown_para_enabled'*
+g:prose_markdown_para_enabled (default: 1)
+    Enable (1) or disable (0) the Markdown paragraph toggle command and
+    keybinding in Markdown buffers.
+
+                                            *'g:prose_markdown_para_toggle_key'*
+g:prose_markdown_para_toggle_key (default: '<Leader>p')
+    Normal/Visual-mode keybinding to toggle paragraphs between single-line and
+    hard-wrapped multi-line form. Set to `''` to disable.
+
+                                                 *'g:prose_markdown_para_width'*
+g:prose_markdown_para_width (default: 0)
+    Target wrap width in columns when splitting paragraphs: `0` uses the
+    buffer's `'textwidth'` (or `80` when `'textwidth'` is `0`), and `> 0` sets
+    an explicit column width. Can be overridden per invocation with `[count]`
+    (e.g. `72<Leader>p`) or `:MdParaToggle 72`.
 
 ==============================================================================
 5. STATUSLINE HELPERS                              *prose-markdown-statusline*
