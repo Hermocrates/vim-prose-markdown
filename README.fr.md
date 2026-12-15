@@ -10,13 +10,14 @@ Licence MIT (voir `LICENSE`).
 
 ## Fonctionnalités
 
-- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées, les blocs de citation multi-lignes (`>`), les longs paragraphes d'une seule ligne logique, et en option les paragraphes multi-lignes, sans dépendance externe.
+- **Pliage structurel rapide en $O(n)$** : replie automatiquement les titres (`#`–`######`), les blocs de code clôturés (` ``` ` / `~~~`), les sous-listes imbriquées, les blocs de citation multi-lignes (`>`), les tableaux pipe (`|`), les longs paragraphes d'une seule ligne logique, et en option les paragraphes multi-lignes, sans dépendance externe.
 - **Persistance des plis résiliente aux éditions externes** : enregistre les signatures des plis ouverts (intitulé complet des titres ou 5 premiers mots d'un paragraphe) dans `.view/<fichier>.folds` plutôt que des numéros de ligne fragiles — votre vue est préservée même après une édition sur mobile ou via un éditeur externe.
 - **Affichage épuré aligné à droite** : ferre le texte de la ligne repliée tout à gauche avec un badge `[lignes, niveau]` aligné à droite (localisation `fr` et `en`).
 - **Recalcul dynamique** : réaligne automatiquement les plis lors des modifications structurelles ou via `:MdFoldRefresh`.
 - **Formatage et bascule (*toggle*) inline intelligents** : encadre ou désencadre les mots composés (ex. `cloche-pied`, `config.yaml`, `std::vector`) et les sélections visuelles (mono-ligne ou multi-lignes) sans modifier `iskeyword` ni écraser le registre par défaut `"`, tout en conservant la position exacte du curseur.
 - **Mode de saisie mathématique Unicode prédictive** : mode basculable par buffer (`:MdMathToggle`) qui convertit des mots et locutions mathématiques en français en symboles Unicode (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, lettres grecques et hébraïques, opérateurs, relations) via un menu prédictif non intrusif, avec validation instantanée par `<Tab>` et suppression automatique de l'espace précédent pour les opérateurs binaires et suffixes.
 - **Navigation par ligne visuelle** : raccourcis locaux au buffer pour `<Up>`, `<Down>`, `<Home>` et `<End>` permettant de naviguer par lignes visuelles (`gk`, `gj`, `g0`, `g$`) en modes Normal, Visuel et Insertion (tout en préservant la navigation dans le menu prédictif lorsqu'il est ouvert), tandis que `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) conserve la navigation par lignes réelles (`k`, `j`, `0`, `$`).
+- **Alignement et troncature visuelle des tableaux Markdown** : bascule en un raccourci (`<Leader>t`) entre forme alignée et forme condensée en respectant les alignements GFM (gauche, droite, centré), les largeurs Unicode et la largeur de la fenêtre — les cellules trop chargées sont tronquées visuellement avec un triangle rouge `▸`/`◂` (sans jamais altérer le fichier Markdown), parcourables cellule par cellule avec `<Tab>`/`<S-Tab>` (en préservant les raccourcis `.vimrc` hors tableau), et affichables en entier à la demande dans un popup flottant via `<Leader>c` (fermé par `<Esc>`, `<Leader>c` ou en quittant la cellule).
 
 ## Installation (Vundle)
 
@@ -34,6 +35,12 @@ Puis exécutez `:PluginInstall`.
 | `:MdMathToggle` | Active ou désactive le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
 | `:MdMathOn` | Active le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
 | `:MdMathOff` | Désactive le mode de saisie mathématique Unicode prédictive dans le buffer courant. |
+| `:MdTableToggle` | Bascule le tableau Markdown sous le curseur entre forme alignée et forme condensée. |
+| `:MdTableAlign` | Aligne le tableau Markdown sous le curseur (avec troncature visuelle si nécessaire). |
+| `:MdTableCompact` | Convertit le tableau Markdown sous le curseur en forme condensée. |
+| `:MdTableCellToggle` | Affiche ou masque un popup flottant contenant le texte complet de la cellule courante (`<Esc>` ou quitter la cellule le ferme). |
+| `:MdTableNextCell` | Passe au début de la cellule suivante du tableau en mode Normal (saute la ligne séparatrice). |
+| `:MdTablePrevCell` | Revient au début de la cellule précédente du tableau en mode Normal (saute la ligne séparatrice). |
 
 ## Configuration
 
@@ -185,7 +192,44 @@ let g:prose_markdown_nav_wrap_options = 1
 | `<M-Up>` / `<M-Down>` | Monter / descendre d'une ligne **réelle** (`k` / `j`) | Normal, Visuel, Insertion |
 | `<M-Home>` / `<M-End>` | Début / fin de ligne **réelle** (`0` / `$`) | Normal, Visuel, Insertion |
 
+### 5. Alignement et troncature visuelle des tableaux
+
+```vim
+" Active/désactive les outils de tableaux Markdown (défaut : 1)
+let g:prose_markdown_table_enabled = 1
+
+" Raccourci de bascule en mode Normal (défaut : '<Leader>t' ; '' pour désactiver)
+let g:prose_markdown_table_toggle_key = '<Leader>t'
+
+" Raccourci de bascule du popup de cellule en mode Normal dans un tableau (défaut : '<Leader>c' ; '' pour désactiver)
+" Hors tableau, délègue automatiquement au raccourci préexistant (ex. code inline).
+let g:prose_markdown_table_cell_key = '<Leader>c'
+
+" Navigation cellule par cellule en mode Normal dans un tableau (défaut : '<Tab>' / '<S-Tab>' ; '' pour désactiver)
+" Hors tableau (ou sur tableau replié), préserve automatiquement vos raccourcis .vimrc existants.
+let g:prose_markdown_table_next_cell_key = '<Tab>'
+let g:prose_markdown_table_prev_cell_key = '<S-Tab>'
+
+" Style condensé : 0 = ultra-condensé ('|a|b|'), 1 = espacé ('| a | b |') (défaut : 0)
+let g:prose_markdown_table_compact_spaces = 0
+
+" Largeur max d'affichage d'un tableau aligné : 0 = largeur fenêtre, >0 = explicite, -1 = illimitée (défaut : 0)
+let g:prose_markdown_table_max_width = 0
+
+" Indicateurs de troncature visuelle pour les cellules débordantes (défaut : '▸' / '◂')
+let g:prose_markdown_table_truncate_right_char = '▸'
+let g:prose_markdown_table_truncate_left_char  = '◂'
+
+" Passe temporairement en 'nowrap' lorsque le curseur est dans un tableau aligné large afin que Conceal tienne sur 1 ligne par rangée (défaut : 1)
+let g:prose_markdown_table_auto_nowrap = 1
+```
+
+- **Troncature visuelle sans perte (100 % GFM)** : lorsqu'un tableau aligné dépasse la largeur disponible, les colonnes courtes conservent leur largeur naturelle et l'espace restant est réparti entre les colonnes larges. L'excédent est masqué visuellement via `Conceal` + texte virtuel (`ProseMarkdownTableTruncate`, rouge par défaut) sans jamais modifier le texte réel du fichier. L'entrée en mode Insertion révèle automatiquement le texte brut pour l'édition.
+- **Aperçu à la demande et navigation par cellule** : appuyez sur `<Leader>c` dans un tableau pour afficher/masquer le contenu complet de la cellule courante dans un popup flottant (fermable par `<Esc>`, `<Leader>c`, ou en quittant la cellule). Utilisez `<Tab>` / `<S-Tab>` en mode Normal pour sauter de cellule en cellule ; hors tableau, vos mappings `.vimrc` / plugin existants sur `<Tab>`, `<S-Tab>` et `<Leader>c` sont préservés automatiquement. (`balloonexpr` reste également branché pour le survol souris lorsque `balloonevalterm`/`ballooneval` est activé.)
+- **Note sur la coloration syntaxique** : la coloration Markdown intégrée à Vim fonctionne sans ralentissement avec les tableaux alignés. Certains plugins syntaxiques tiers définissent une règle multi-lignes `markdownTableHeader` très coûteuse sur les séparateurs longs ; lorsqu'elle est détectée, `vim-prose-markdown` affiche un avertissement unique.
+
 ## Feuille de route
 
 - Aides à la typographie française
+- Conversion en LaTeX de formules mathématiques Unicode
 - Radar de répétitions et recherche locale de synonymes MyThes

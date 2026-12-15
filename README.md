@@ -10,13 +10,14 @@ MIT License (see `LICENSE`).
 
 ## Features
 
-- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, multi-line blockquotes (`>`), long single-line paragraphs, and optionally hard-wrapped multi-line paragraphs without external dependencies.
+- **Fast $O(n)$ structural folding**: automatically folds headings (`#`–`######`), fenced code blocks (` ``` ` / `~~~`), nested sub-lists, multi-line blockquotes (`>`), pipe tables (`|`), long single-line paragraphs, and optionally hard-wrapped multi-line paragraphs without external dependencies.
 - **External-edit resilient fold persistence**: stores open fold signatures (full headings or first 5 words of a paragraph) in `.view/<filename>.folds` instead of fragile line numbers—preserving your view even after editing files on mobile or external editors.
 - **Clean right-aligned fold display**: left-aligns the folded line text with a right-aligned `[lines, level]` badge (`en` and `fr` localization supported).
 - **Live recalculation**: automatically realigns folds on structural edits or via `:MdFoldRefresh`.
 - **Smart inline wrapping & toggling**: wraps or unwraps compound words (e.g. `cloche-pied`, `config.yaml`, `std::vector`) and visual selections (single-line or multi-line) without modifying `iskeyword` or clobbering the default register `"`, while preserving exact cursor position.
 - **Predictive Unicode math input mode**: buffer-local toggleable mode (`:MdMathToggle`) that converts French mathematical words and multi-word phrases into Unicode symbols (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, Greek and Hebrew letters, operators, relations) via a non-intrusive predictive popup, with instant `<Tab>` confirmation and automatic left-space stripping for binary/postfix operators.
 - **Visual-line prose navigation**: buffer-local `<Up>`, `<Down>`, `<Home>`, and `<End>` mappings navigate by wrapped visual lines (`gk`, `gj`, `g0`, `g$`) in Normal, Visual, and Insert modes (preserving completion popup navigation), while `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) preserves real-line navigation (`k`, `j`, `0`, `$`).
+- **Smart Markdown table alignment & visual truncation**: one-key toggle (`<Leader>t`) between aligned and compact pipe tables respecting GFM column alignments (left, right, centered), Unicode display widths, and window width budgets—overflowing cells are visually truncated with a red `▸`/`◂` indicator (never altering the Markdown file), navigated cell-by-cell with `<Tab>`/`<S-Tab>` (preserving user mappings outside tables), and previewed on demand in a floating popup via `<Leader>c` (dismissed with `<Esc>`, `<Leader>c`, or leaving the cell).
 
 ## Installation (Vundle)
 
@@ -34,6 +35,12 @@ Then run `:PluginInstall`.
 | `:MdMathToggle` | Toggle predictive Unicode math input mode in the current buffer. |
 | `:MdMathOn` | Enable predictive Unicode math input mode in the current buffer. |
 | `:MdMathOff` | Disable predictive Unicode math input mode in the current buffer. |
+| `:MdTableToggle` | Toggle the Markdown pipe table under the cursor between aligned and compact form. |
+| `:MdTableAlign` | Align the Markdown pipe table under the cursor (with visual truncation if wider than budget). |
+| `:MdTableCompact` | Convert the Markdown pipe table under the cursor to compact form. |
+| `:MdTableCellToggle` | Toggle a floating popup showing the full content of the current table cell (`<Esc>` or leaving the cell closes it). |
+| `:MdTableNextCell` | Move to the start of the next table cell in Normal mode (skips separator row). |
+| `:MdTablePrevCell` | Move to the start of the previous table cell in Normal mode (skips separator row). |
 
 ## Configuration
 
@@ -185,7 +192,44 @@ let g:prose_markdown_nav_wrap_options = 1
 | `<M-Up>` / `<M-Down>` | Move up / down one **real** line (`k` / `j`) | Normal, Visual, Insert |
 | `<M-Home>` / `<M-End>` | Jump to start / end of **real** line (`0` / `$`) | Normal, Visual, Insert |
 
+### 5. Markdown Table Alignment & Visual Truncation
+
+```vim
+" Enable/disable Markdown pipe table tools (default: 1)
+let g:prose_markdown_table_enabled = 1
+
+" Normal-mode toggle keybinding (default: '<Leader>t'; '' to disable)
+let g:prose_markdown_table_toggle_key = '<Leader>t'
+
+" Normal-mode cell preview popup toggle inside tables (default: '<Leader>c'; '' to disable)
+" Outside tables, delegates seamlessly to any pre-existing mapping (e.g. inline code wrap).
+let g:prose_markdown_table_cell_key = '<Leader>c'
+
+" Normal-mode cell-to-cell navigation inside tables (default: '<Tab>' / '<S-Tab>'; '' to disable)
+" Outside tables (or on folded tables), preserves any pre-existing vimrc mappings.
+let g:prose_markdown_table_next_cell_key = '<Tab>'
+let g:prose_markdown_table_prev_cell_key = '<S-Tab>'
+
+" Compact format: 0 = ultra-compact ('|a|b|'), 1 = spaced ('| a | b |') (default: 0)
+let g:prose_markdown_table_compact_spaces = 0
+
+" Max displayed aligned table width: 0 = auto window width, >0 = explicit, -1 = unlimited (default: 0)
+let g:prose_markdown_table_max_width = 0
+
+" Visual truncation indicator characters for overflowing cells (default: '▸' / '◂')
+let g:prose_markdown_table_truncate_right_char = '▸'
+let g:prose_markdown_table_truncate_left_char  = '◂'
+
+" Temporarily switch to 'nowrap' while cursor is inside a wide aligned table so Conceal renders on 1 line per row (default: 1)
+let g:prose_markdown_table_auto_nowrap = 1
+```
+
+- **GFM-safe visual truncation**: when an aligned table exceeds the available width, short columns keep their natural width and remaining width is shared across wide columns. Overflowing cells are hidden visually using Vim `Conceal` + virtual text (`ProseMarkdownTableTruncate`, red by default) without ever modifying the underlying Markdown file. Entering Insert mode temporarily reveals the raw cell for clean editing.
+- **On-demand full-cell popup & cell navigation**: press `<Leader>c` inside a table to toggle a floating popup showing the cell's full content (dismiss with `<Esc>`, `<Leader>c`, or by leaving the cell). Use `<Tab>` / `<S-Tab>` in Normal mode to jump between cells; outside tables, your existing `.vimrc` / plugin mappings on `<Tab>`, `<S-Tab>`, and `<Leader>c` are automatically preserved. (`balloonexpr` is also wired for mouse hover when `balloonevalterm`/`ballooneval` is enabled.)
+- **Syntax compatibility note**: Vim's built-in Markdown syntax works smoothly with aligned tables. Some third-party Markdown syntax plugins define a heavy multi-line `markdownTableHeader` regex that can cause noticeable lag on wide aligned separator rows; if detected, `vim-prose-markdown` prints a one-time warning.
+
 ## Roadmap
 
 - French typography helpers
+- Unicode math to LaTeX conversion
 - Repetition radar and local MyThes synonym lookup

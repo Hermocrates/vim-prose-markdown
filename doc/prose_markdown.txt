@@ -16,12 +16,14 @@ CONTENTS                                             *prose-markdown-contents*
 technical, and literary Markdown writing in Vim. It provides:
 
 - Fast O(N) structural folding for headings, fenced code blocks, nested
-  sub-lists, multi-line blockquotes (`>`), long single-line paragraphs, and
-  optionally hard-wrapped multi-line paragraphs.
+  sub-lists, multi-line blockquotes (`>`), pipe tables (`|`), long single-line
+  paragraphs, and optionally hard-wrapped multi-line paragraphs.
 - External-edit resilient fold persistence stored in `.view/<filename>.folds`.
 - Smart inline wrapping and toggling for compound words and visual selections.
 - Predictive Unicode math input mode for lightweight prose formulas.
 - Buffer-local visual-line prose navigation with Meta/Alt real-line motions.
+- Smart pipe table alignment/compaction with non-destructive visual truncation
+  and full-cell floating popup preview.
 
 ==============================================================================
 2. COMMANDS                                          *prose-markdown-commands*
@@ -43,6 +45,37 @@ technical, and literary Markdown writing in Vim. It provides:
                                                                   *:MdMathOff*
 :MdMathOff
     Disable predictive Unicode math input mode in the current Markdown buffer.
+
+                                                              *:MdTableToggle*
+:MdTableToggle
+    Toggle the Markdown pipe table under the cursor between aligned and
+    compact form.
+
+                                                               *:MdTableAlign*
+:MdTableAlign
+    Align the Markdown pipe table under the cursor, applying visual truncation
+    overlays when columns exceed the available width budget.
+
+                                                             *:MdTableCompact*
+:MdTableCompact
+    Convert the Markdown pipe table under the cursor to compact form and clear
+    any visual truncation overlays on it.
+
+                                                          *:MdTableCellToggle*
+:MdTableCellToggle
+    Toggle a floating popup showing the full content of the current table
+    cell. Dismissed with `<Esc>`, `<Leader>c`, or by moving out of the cell.
+
+                                                            *:MdTableNextCell*
+:MdTableNextCell
+    Jump to the start of the next cell in the current Markdown table (skipping
+    the separator row). Preserves any pre-existing mapping outside tables.
+
+                                                            *:MdTablePrevCell*
+:MdTablePrevCell
+    Jump to the start of the previous cell in the current Markdown table
+    (skipping the separator row). Preserves any pre-existing mapping outside
+    tables.
 
 ==============================================================================
 3. MAPPINGS                                          *prose-markdown-mappings*
@@ -79,6 +112,15 @@ Visual-Line Prose Navigation (Normal, Visual, and Insert modes):
   <M-Down>    Move down one real line (`j`)
   <M-Home>    Jump to start of real line (`0`)
   <M-End>     Jump to end of real line (`$`)
+
+Markdown Pipe Tables (Normal mode):
+  <Leader>t   Toggle table under cursor between aligned and compact form
+  <Leader>c   Toggle full-cell floating popup inside a table (delegates to
+              existing mapping outside tables; `<Esc>` closes the popup)
+  <Tab>       Jump to next cell inside a table (preserves existing mapping
+              outside tables)
+  <S-Tab>     Jump to previous cell inside a table (preserves existing mapping
+              outside tables)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -164,6 +206,63 @@ g:prose_markdown_nav_enabled (default: 1)
 g:prose_markdown_nav_wrap_options (default: 1)
     When enabled (1), sets buffer-local `wrap`, `linebreak`, `nolist`, and
     `display+=lastline` so wrapped paragraphs display and navigate cleanly.
+
+Markdown Pipe Tables ~
+
+                                             *'g:prose_markdown_table_enabled'*
+g:prose_markdown_table_enabled (default: 1)
+    Enable (1) or disable (0) Markdown pipe table commands, keybindings, and
+    visual truncation overlays in Markdown buffers.
+
+                                          *'g:prose_markdown_table_toggle_key'*
+g:prose_markdown_table_toggle_key (default: '<Leader>t')
+    Normal-mode keybinding to toggle table alignment/compaction. Set to `''`
+    to disable.
+
+                                            *'g:prose_markdown_table_cell_key'*
+g:prose_markdown_table_cell_key (default: '<Leader>c')
+    Normal-mode keybinding to toggle the full-cell preview popup inside a
+    table. Delegates to any pre-existing mapping outside tables. Set to `''`
+    to disable.
+
+                                       *'g:prose_markdown_table_next_cell_key'*
+g:prose_markdown_table_next_cell_key (default: '<Tab>')
+    Normal-mode keybinding to move to the next cell inside a table. Preserves
+    any pre-existing user mapping outside tables. Set to `''` to disable.
+
+                                       *'g:prose_markdown_table_prev_cell_key'*
+g:prose_markdown_table_prev_cell_key (default: '<S-Tab>')
+    Normal-mode keybinding to move to the previous cell inside a table.
+    Preserves any pre-existing user mapping outside tables. Set to `''` to
+    disable.
+
+                                      *'g:prose_markdown_table_compact_spaces'*
+g:prose_markdown_table_compact_spaces (default: 0)
+    Compact table format: `0` for ultra-compact (`|a|b|`), `1` for spaced
+    (`| a | b |`).
+
+                                           *'g:prose_markdown_table_max_width'*
+g:prose_markdown_table_max_width (default: 0)
+    Maximum displayed width of an aligned table: `0` auto-fits the current
+    window width, `> 0` sets an explicit column width, `-1` disables visual
+    truncation.
+
+                                 *'g:prose_markdown_table_truncate_right_char'*
+g:prose_markdown_table_truncate_right_char (default: '▸')
+    Indicator shown on the right of visually truncated left/center-aligned
+    table cells (highlighted with `ProseMarkdownTableTruncate`).
+
+                                  *'g:prose_markdown_table_truncate_left_char'*
+g:prose_markdown_table_truncate_left_char (default: '◂')
+    Indicator shown on the left of visually truncated right-aligned table
+    cells (highlighted with `ProseMarkdownTableTruncate`).
+
+                                        *'g:prose_markdown_table_auto_nowrap'*
+g:prose_markdown_table_auto_nowrap (default: 1)
+    Temporarily switch the window to `'nowrap'` while the cursor is inside an
+    unfolded wide aligned table so Vim's `'conceal'` renders each row on a
+    single line, and restore `'wrap'` automatically upon leaving the table or
+    entering Insert mode.
 
 ==============================================================================
 5. STATUSLINE HELPERS                              *prose-markdown-statusline*

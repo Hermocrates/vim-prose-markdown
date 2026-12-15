@@ -36,7 +36,7 @@ function! s:is_paragraph_line(line, list_re, quote_re) abort
   return 1
 endfunction
 
-" Single-pass O(N) fold level computation for headings, code blocks, nested lists, blockquotes, and paragraphs
+" Single-pass O(N) fold level computation for headings, code blocks, nested lists, blockquotes, tables, and paragraphs
 function! prose_markdown#compute_folds() abort
   if &filetype !=# 'markdown'
     return
@@ -51,6 +51,7 @@ function! prose_markdown#compute_folds() abort
   let l:max_width = winwidth(0) - l:gutter - 2
   let l:list_re = '^\s*\([*+-]\|\d\+[.)]\)\s'
   let l:quote_re = '^\s*>'
+  let l:table_re = '^\s*|'
   let l:fold_multiline = get(g:, 'prose_markdown_fold_multiline_paragraphs', 0)
   let l:list_stack = []
 
@@ -137,7 +138,27 @@ function! prose_markdown#compute_folds() abort
       endif
     endif
 
-    " 5. Hard-wrapped multi-line paragraphs (opt-in, 2+ consecutive prose lines + optional 1st blank line)
+    " 5. Pipe tables (| ... |): fold blocks of 2+ lines, including the 1st trailing blank line if present
+    if l:line =~# l:table_re
+      let l:j = l:i
+      while l:j + 1 < l:total && l:lines[l:j + 1] =~# l:table_re
+        let l:j += 1
+      endwhile
+      if l:j > l:i
+        let l:levels[l:i] = 'a1'
+        let l:starts[l:i] = 1
+        if l:j + 1 < l:total && l:lines[l:j + 1] =~# '^\s*$'
+          let l:levels[l:j + 1] = 's1'
+          let l:i = l:j + 2
+        else
+          let l:levels[l:j] = 's1'
+          let l:i = l:j + 1
+        endif
+        continue
+      endif
+    endif
+
+    " 6. Hard-wrapped multi-line paragraphs (opt-in, 2+ consecutive prose lines + optional 1st blank line)
     if l:fold_multiline && s:is_paragraph_line(l:line, l:list_re, l:quote_re)
       let l:j = l:i
       while l:j + 1 < l:total && s:is_paragraph_line(l:lines[l:j + 1], l:list_re, l:quote_re)
@@ -157,7 +178,7 @@ function! prose_markdown#compute_folds() abort
       endif
     endif
 
-    " 6. Long single-line paragraphs (> 1 visual line) followed by a blank line
+    " 7. Long single-line paragraphs (> 1 visual line) followed by a blank line
     if l:line !~# '^\s*$' && strdisplaywidth(l:line) > l:max_width && l:next =~# '^\s*$'
       let l:levels[l:i] = 'a1'
       let l:starts[l:i] = 1

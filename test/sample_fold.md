@@ -43,6 +43,15 @@ A paragraph right after the folded blockquote.
 
 > Multi-line quote without a trailing blank line.
 > Second line directly before a heading.
+## Pipe Tables
+
+|Name|Role|
+|---|---|
+|Vim|Editor|
+|Markdown|Markup|
+
+A paragraph right after the folded table.
+
 ## Additional Notes
 
 This is a hard-wrapped multi-line paragraph spanning

@@ -16,9 +16,9 @@ SOMMAIRE                                             *prose-markdown-contents*
 l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 
 - Un pliage structurel rapide en O(N) pour les titres, blocs de code,
-  sous-listes imbriquées, blocs de citation multi-lignes (`>`), longs
-  paragraphes d'une seule ligne logique, et en option les paragraphes
-  multi-lignes.
+  sous-listes imbriquées, blocs de citation multi-lignes (`>`), tableaux pipe
+  (`|`), longs paragraphes d'une seule ligne logique, et en option les
+  paragraphes multi-lignes.
 - Une persistance des plis résiliente aux éditions externes, enregistrée dans
   `.view/<fichier>.folds`.
 - Une bascule (*toggle*) intelligente de formatage inline pour les mots
@@ -26,6 +26,8 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 - Un mode de saisie mathématique Unicode prédictive pour la prose légère.
 - Une navigation locale par ligne visuelle avec raccourcis Meta/Alt pour les
   lignes réelles.
+- Un alignement/condensation des tableaux Markdown avec troncature visuelle
+  non destructive et aperçu complet des cellules en popup flottant.
 
 ==============================================================================
 2. COMMANDES                                          *prose-markdown-commands*
@@ -50,6 +52,37 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
 :MdMathOff
     Désactive le mode de saisie mathématique Unicode prédictive dans le buffer
     Markdown courant.
+
+                                                              *:MdTableToggle*
+:MdTableToggle
+    Bascule le tableau Markdown sous le curseur entre forme alignée et forme
+    condensée.
+
+                                                               *:MdTableAlign*
+:MdTableAlign
+    Aligne le tableau Markdown sous le curseur, en appliquant une troncature
+    visuelle non destructive si le tableau dépasse la largeur disponible.
+
+                                                             *:MdTableCompact*
+:MdTableCompact
+    Convertit le tableau Markdown sous le curseur en forme condensée et retire
+    les surcouches de troncature visuelle associées.
+
+                                                          *:MdTableCellToggle*
+:MdTableCellToggle
+    Affiche ou masque un popup flottant contenant le texte complet de la
+    cellule courante. Fermable via `<Esc>`, `<Leader>c` ou en quittant la
+    cellule.
+
+                                                            *:MdTableNextCell*
+:MdTableNextCell
+    Passe au début de la cellule suivante du tableau courant (en sautant la
+    ligne séparatrice). Préserve tout raccourci existant hors tableau.
+
+                                                            *:MdTablePrevCell*
+:MdTablePrevCell
+    Revient au début de la cellule précédente du tableau courant (en sautant
+    la ligne séparatrice). Préserve tout raccourci existant hors tableau.
 
 ==============================================================================
 3. RACCOURCIS CLAVIER                                *prose-markdown-mappings*
@@ -88,6 +121,16 @@ Navigation par ligne visuelle (modes Normal, Visuel et Insertion) :
   <M-Down>    Descendre d'une ligne réelle (`j`)
   <M-Home>    Aller au début de la ligne réelle (`0`)
   <M-End>     Aller à la fin de la ligne réelle (`$`)
+
+Tableaux Markdown (mode Normal) :
+  <Leader>t   Basculer le tableau sous le curseur entre forme alignée et
+              forme condensée
+  <Leader>c   Afficher/masquer le popup de cellule complète dans un tableau
+              (délègue au raccourci existant hors tableau ; `<Esc>` le ferme)
+  <Tab>       Aller à la cellule suivante dans un tableau (préserve le
+              raccourci existant hors tableau)
+  <S-Tab>     Revenir à la cellule précédente dans un tableau (préserve le
+              raccourci existant hors tableau)
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -178,6 +221,63 @@ g:prose_markdown_nav_wrap_options (défaut : 1)
     Lorsque activé (1), applique localement `wrap`, `linebreak`, `nolist` et
     `display+=lastline` afin que les paragraphes longs s'affichent et se
     parcourent confortablement.
+
+Tableaux Markdown ~
+
+                                             *'g:prose_markdown_table_enabled'*
+g:prose_markdown_table_enabled (défaut : 1)
+    Active (1) ou désactive (0) les commandes, raccourcis et surcouches de
+    troncature visuelle pour les tableaux Markdown.
+
+                                          *'g:prose_markdown_table_toggle_key'*
+g:prose_markdown_table_toggle_key (défaut : '<Leader>t')
+    Raccourci en mode Normal pour basculer entre tableau aligné et condensé.
+    Affectez `''` pour le désactiver.
+
+                                            *'g:prose_markdown_table_cell_key'*
+g:prose_markdown_table_cell_key (défaut : '<Leader>c')
+    Raccourci en mode Normal pour afficher/masquer le popup de cellule
+    complète dans un tableau. Délègue au raccourci préexistant hors tableau.
+    Affectez `''` pour le désactiver.
+
+                                       *'g:prose_markdown_table_next_cell_key'*
+g:prose_markdown_table_next_cell_key (défaut : '<Tab>')
+    Raccourci en mode Normal pour passer à la cellule suivante dans un
+    tableau. Préserve tout raccourci utilisateur existant hors tableau.
+    Affectez `''` pour le désactiver.
+
+                                       *'g:prose_markdown_table_prev_cell_key'*
+g:prose_markdown_table_prev_cell_key (défaut : '<S-Tab>')
+    Raccourci en mode Normal pour revenir à la cellule précédente dans un
+    tableau. Préserve tout raccourci utilisateur existant hors tableau.
+    Affectez `''` pour le désactiver.
+
+                                      *'g:prose_markdown_table_compact_spaces'*
+g:prose_markdown_table_compact_spaces (défaut : 0)
+    Style de la forme condensée : `0` pour ultra-condensé (`|a|b|`), `1` pour
+    espacé (`| a | b |`).
+
+                                           *'g:prose_markdown_table_max_width'*
+g:prose_markdown_table_max_width (défaut : 0)
+    Largeur maximale affichée d'un tableau aligné : `0` s'adapte à la fenêtre,
+    `> 0` fixe un nombre de colonnes explicite, `-1` désactive la troncature.
+
+                                 *'g:prose_markdown_table_truncate_right_char'*
+g:prose_markdown_table_truncate_right_char (défaut : '▸')
+    Indicateur affiché à droite des cellules tronquées alignées à gauche ou
+    centrées (groupe de coloration `ProseMarkdownTableTruncate`).
+
+                                  *'g:prose_markdown_table_truncate_left_char'*
+g:prose_markdown_table_truncate_left_char (défaut : '◂')
+    Indicateur affiché à gauche des cellules tronquées alignées à droite
+    (groupe de coloration `ProseMarkdownTableTruncate`).
+
+                                        *'g:prose_markdown_table_auto_nowrap'*
+g:prose_markdown_table_auto_nowrap (défaut : 1)
+    Passe temporairement la fenêtre en `'nowrap'` lorsque le curseur se trouve
+    dans un tableau aligné large (déplié) afin que `'conceal'` affiche chaque
+    rangée sur une seule ligne, puis restaure `'wrap'` automatiquement dès la
+    sortie du tableau ou l'entrée en mode Insertion.
 
 ==============================================================================
 5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*

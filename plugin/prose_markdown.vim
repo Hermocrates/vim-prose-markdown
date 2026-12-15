@@ -66,3 +66,53 @@ endif
 if !exists('g:prose_markdown_nav_wrap_options')
   let g:prose_markdown_nav_wrap_options = 1
 endif
+
+" Enable/disable Markdown pipe table alignment, compaction, and visual truncation
+if !exists('g:prose_markdown_table_enabled')
+  let g:prose_markdown_table_enabled = 1
+endif
+
+" Normal-mode toggle keybinding for Markdown tables (set to '' to disable)
+if !exists('g:prose_markdown_table_toggle_key')
+  let g:prose_markdown_table_toggle_key = '<Leader>t'
+endif
+
+" Normal-mode toggle keybinding for full-cell preview popup inside tables (set to '' to disable)
+if !exists('g:prose_markdown_table_cell_key')
+  let g:prose_markdown_table_cell_key = '<Leader>c'
+endif
+
+" Normal-mode next/previous cell navigation inside tables (set to '' to disable;
+" preserves existing user vimrc mappings outside tables)
+if !exists('g:prose_markdown_table_next_cell_key')
+  let g:prose_markdown_table_next_cell_key = '<Tab>'
+endif
+
+if !exists('g:prose_markdown_table_prev_cell_key')
+  let g:prose_markdown_table_prev_cell_key = '<S-Tab>'
+endif
+
+" Compact table style: 0 = ultra-compact ('|a|b|'), 1 = spaced ('| a | b |')
+if !exists('g:prose_markdown_table_compact_spaces')
+  let g:prose_markdown_table_compact_spaces = 0
+endif
+
+" Maximum displayed table width when aligned: 0 = auto window width, >0 = explicit columns, -1 = unlimited
+if !exists('g:prose_markdown_table_max_width')
+  let g:prose_markdown_table_max_width = 0
+endif
+
+" Visual truncation indicator characters for overflowing aligned table cells
+if !exists('g:prose_markdown_table_truncate_right_char')
+  let g:prose_markdown_table_truncate_right_char = '▸'
+endif
+
+if !exists('g:prose_markdown_table_truncate_left_char')
+  let g:prose_markdown_table_truncate_left_char = '◂'
+endif
+
+" Temporarily switch to 'nowrap' while cursor is inside an unfolded wide aligned table
+" so Vim's Conceal renders each row on a single line (default: 1)
+if !exists('g:prose_markdown_table_auto_nowrap')
+  let g:prose_markdown_table_auto_nowrap = 1
+endif

@@ -44,6 +44,15 @@ Un paragraphe juste après le bloc de citation replié.
 
 > Citation multi-lignes sans ligne vide après.
 > Seconde ligne juste avant un titre.
+## Tableaux
+
+|Nom|Rôle|
+|---|---|
+|Vim|Éditeur|
+|Markdown|Balisage|
+
+Un paragraphe juste après le tableau replié.
+
 ## Notes complémentaires
 
 Ceci est un paragraphe multi-lignes réparti sur

@@ -19,3 +19,7 @@ endif
 if get(g:, 'prose_markdown_nav_enabled', 1)
   call prose_markdown#navigation#setup_buffer()
 endif
+
+if get(g:, 'prose_markdown_table_enabled', 1)
+  call prose_markdown#table#setup_buffer()
+endif
