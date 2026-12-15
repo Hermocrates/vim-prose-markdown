@@ -127,3 +127,31 @@ endif
 if !exists('g:prose_markdown_table_syntax_enabled')
   let g:prose_markdown_table_syntax_enabled = 0
 endif
+
+" Enable/disable Markdown heading level keybindings in Markdown buffers
+if !exists('g:prose_markdown_heading_enabled')
+  let g:prose_markdown_heading_enabled = 1
+endif
+
+" Normal/Visual-mode keybindings to increase/decrease heading depth ('#' count; '' to disable)
+if !exists('g:prose_markdown_heading_inc_key')
+  let g:prose_markdown_heading_inc_key = '<Leader>h'
+endif
+
+if !exists('g:prose_markdown_heading_dec_key')
+  let g:prose_markdown_heading_dec_key = '<Leader>H'
+endif
+
+" Insert-mode keybindings to increase/decrease heading depth ('' to disable)
+if !exists('g:prose_markdown_heading_inc_ikey')
+  let g:prose_markdown_heading_inc_ikey = '<C-g>h'
+endif
+
+if !exists('g:prose_markdown_heading_dec_ikey')
+  let g:prose_markdown_heading_dec_ikey = '<C-g>H'
+endif
+
+" Enable/disable transient repeatable submode after <Leader>h / <Leader>H (default: 1)
+if !exists('g:prose_markdown_heading_repeat')
+  let g:prose_markdown_heading_repeat = 1
+endif

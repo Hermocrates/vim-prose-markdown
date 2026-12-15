@@ -3,3 +3,5 @@
 doc/tags*
 test/.view/
 *.sw?
+tmp/
+update-doc.sh

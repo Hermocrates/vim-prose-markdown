@@ -28,6 +28,10 @@ l'écriture longue, technique et littéraire en Markdown sous Vim. Elle offre :
   lignes réelles.
 - Un alignement/condensation des tableaux Markdown avec troncature visuelle
   non destructive et aperçu complet des cellules en popup flottant.
+- Une gestion ergonomique des niveaux de titres Markdown (`<Leader>h` /
+  `<Leader>H`, accès direct/bascule par `[count]`, `<C-g>h` / `<C-g>H` en mode
+  Insertion, et décalage de sections en mode Visuel respectant les blocs de
+  code clôturés).
 
 ==============================================================================
 2. COMMANDES                                          *prose-markdown-commands*
@@ -131,6 +135,19 @@ Tableaux Markdown (mode Normal) :
               raccourci existant hors tableau)
   <S-Tab>     Revenir à la cellule précédente dans un tableau (préserve le
               raccourci existant hors tableau)
+
+Gestion des niveaux de titres (modes Normal, Visuel et Insertion) :
+  <Leader>h   Ajoute un `#` (plafonné à 6) et ouvre le sous-mode répétable
+              (`h`, `H`, `1`-`6`, `0` ; toute autre touche sort et s'exécute
+              normalement). Avec `[count]` (1-6), fixe directement le niveau
+              ou revient en texte normal s'il est déjà à ce niveau. En mode
+              Visuel, décale les titres existants s'il y en a (hors blocs de
+              code), sinon transforme les lignes non vides
+  <Leader>H   Retire un `#` (et ouvre le sous-mode répétable), ou retire
+              `[count]` `#`. En mode Visuel, décale les titres existants hors
+              blocs de code clôturés
+  <C-g>h      Ajoute un `#` en mode Insertion sans quitter le mode Insertion
+  <C-g>H      Retire un `#` en mode Insertion sans quitter le mode Insertion
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -295,6 +312,44 @@ g:prose_markdown_table_syntax_enabled (défaut : 0)
     les tableaux Markdown (`ProseMarkdownTableHeader` en gras,
     `ProseMarkdownTablePipe`, `ProseMarkdownTableSeparator`,
     `ProseMarkdownTableAlign`), sans backtracking catastrophique.
+
+Gestion des niveaux de titres ~
+
+                                            *'g:prose_markdown_heading_enabled'*
+g:prose_markdown_heading_enabled (défaut : 1)
+    Active (1) ou désactive (0) les raccourcis locaux de gestion des niveaux
+    de titres Markdown.
+
+                                            *'g:prose_markdown_heading_inc_key'*
+g:prose_markdown_heading_inc_key (défaut : '<Leader>h')
+    Raccourci en modes Normal/Visuel pour augmenter la profondeur de titre
+    (`+1 '#'`) ou fixer/basculer le niveau exact avec `[count]`. Affectez `''`
+    pour le désactiver.
+
+                                            *'g:prose_markdown_heading_dec_key'*
+g:prose_markdown_heading_dec_key (défaut : '<Leader>H')
+    Raccourci en modes Normal/Visuel pour réduire la profondeur de titre
+    (`-1 '#'`, ou `-[count]` `#`). Affectez `''` pour le désactiver.
+
+                                           *'g:prose_markdown_heading_inc_ikey'*
+g:prose_markdown_heading_inc_ikey (défaut : '<C-g>h')
+    Raccourci en mode Insertion pour augmenter la profondeur de titre
+    (`+1 '#'`) sans quitter le mode Insertion. Affectez `''` pour le
+    désactiver.
+
+                                           *'g:prose_markdown_heading_dec_ikey'*
+g:prose_markdown_heading_dec_ikey (défaut : '<C-g>H')
+    Raccourci en mode Insertion pour réduire la profondeur de titre (`-1 '#'`)
+    sans quitter le mode Insertion. Affectez `''` pour le désactiver.
+
+                                             *'g:prose_markdown_heading_repeat'*
+g:prose_markdown_heading_repeat (défaut : 1)
+    Active (1) ou désactive (0) le sous-mode répétable transitoire après
+    `<Leader>h` / `<Leader>H` (sans `[count]`). Tant qu'il est actif,
+    enchaînez `h` / `H` (ou la touche de base de votre raccourci personnalisé),
+    `1`-`6` ou `0` sans retaper `<Leader>`. Appuyer sur `<Esc>`, `<CR>` ou
+    toute autre touche quitte immédiatement le sous-mode et exécute cette
+    touche normalement.
 
 ==============================================================================
 5. BARRE D'ÉTAT (STATUSLINE)                       *prose-markdown-statusline*

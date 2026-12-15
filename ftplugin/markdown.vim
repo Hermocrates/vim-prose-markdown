@@ -23,3 +23,7 @@ endif
 if get(g:, 'prose_markdown_table_enabled', 1)
   call prose_markdown#table#setup_buffer()
 endif
+
+if get(g:, 'prose_markdown_heading_enabled', 1)
+  call prose_markdown#heading#setup_buffer()
+endif

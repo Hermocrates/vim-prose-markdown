@@ -18,6 +18,7 @@ Licence MIT (voir `LICENSE`).
 - **Mode de saisie mathématique Unicode prédictive** : mode basculable par buffer (`:MdMathToggle`) qui convertit des mots et locutions mathématiques en français en symboles Unicode (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, lettres grecques et hébraïques, opérateurs, relations) via un menu prédictif non intrusif, avec validation instantanée par `<Tab>` et suppression automatique de l'espace précédent pour les opérateurs binaires et suffixes.
 - **Navigation par ligne visuelle** : raccourcis locaux au buffer pour `<Up>`, `<Down>`, `<Home>` et `<End>` permettant de naviguer par lignes visuelles (`gk`, `gj`, `g0`, `g$`) en modes Normal, Visuel et Insertion (tout en préservant la navigation dans le menu prédictif lorsqu'il est ouvert), tandis que `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) conserve la navigation par lignes réelles (`k`, `j`, `0`, `$`).
 - **Alignement et troncature visuelle des tableaux Markdown** : bascule en un raccourci (`<Leader>t`) entre forme alignée et forme condensée en respectant les alignements GFM (gauche, droite, centré), les largeurs Unicode et la largeur de la fenêtre — les cellules trop chargées sont tronquées visuellement avec un triangle rouge `▸`/`◂` (sans jamais altérer le fichier Markdown), parcourables cellule par cellule avec `<Tab>`/`<S-Tab>` (en préservant les raccourcis `.vimrc` hors tableau), et affichables en entier à la demande dans un popup flottant via `<Leader>c` (fermé par `<Esc>`, `<Leader>c` ou en quittant la cellule).
+- **Gestion ergonomique des niveaux de titres** : ajuste les niveaux de titres Markdown (`#`–`######`) avec `<Leader>h` / `<Leader>H` (et `<C-g>h` / `<C-g>H` en mode Insertion) tout en conservant la position du curseur et le mode Insertion — prend en charge un sous-mode répétable transitoire (`<Leader>hhhH`, `1`–`6`, `0` sans retaper `<Leader>`, toute autre touche sortant et s'exécutant normalement), l'accès direct/bascule par `[count]` (`1<Leader>h`–`6<Leader>h`) ainsi que le décalage de toute une section en mode Visuel (en ignorant la prose et les commentaires `#` dans les blocs de code clôturés).
 
 ## Installation (Vundle)
 
@@ -233,6 +234,36 @@ let g:prose_markdown_table_syntax_enabled = 0
 - **Troncature visuelle sans perte (100 % GFM)** : lorsqu'un tableau aligné dépasse la largeur disponible, les colonnes courtes conservent leur largeur naturelle et l'espace restant est réparti entre les colonnes larges. L'excédent est masqué visuellement via `Conceal` + texte virtuel (`ProseMarkdownTableTruncate`, rouge par défaut) sans jamais modifier le texte réel du fichier. L'entrée en mode Insertion révèle automatiquement le texte brut pour l'édition.
 - **Aperçu à la demande et navigation par cellule** : appuyez sur `<Leader>c` dans un tableau pour afficher/masquer le contenu complet de la cellule courante dans un popup flottant (fermable par `<Esc>`, `<Leader>c`, ou en quittant la cellule). Utilisez `<Tab>` / `<S-Tab>` en mode Normal pour sauter de cellule en cellule ; hors tableau, vos mappings `.vimrc` / plugin existants sur `<Tab>`, `<S-Tab>` et `<Leader>c` sont préservés automatiquement. (`balloonexpr` reste également branché pour le survol souris lorsque `balloonevalterm`/`ballooneval` est activé.)
 - **Note sur la coloration syntaxique** : la coloration Markdown intégrée à Vim fonctionne sans ralentissement avec les tableaux alignés. Certains plugins syntaxiques tiers définissent une règle multi-lignes `markdownTableHeader` très coûteuse sur les séparateurs longs ; lorsqu'elle est détectée, `vim-prose-markdown` affiche un avertissement unique.
+
+### 6. Gestion des niveaux de titres
+
+```vim
+" Active/désactive les raccourcis de niveaux de titres Markdown (défaut : 1)
+let g:prose_markdown_heading_enabled = 1
+
+" Raccourcis Normal/Visuel pour ajouter/retirer des '#' ('' pour désactiver)
+let g:prose_markdown_heading_inc_key = '<Leader>h'
+let g:prose_markdown_heading_dec_key = '<Leader>H'
+
+" Raccourcis en mode Insertion pour ajouter/retirer des '#' ('' pour désactiver)
+let g:prose_markdown_heading_inc_ikey = '<C-g>h'
+let g:prose_markdown_heading_dec_ikey = '<C-g>H'
+
+" Sous-mode répétable transitoire après <Leader>h / <Leader>H (défaut : 1)
+" Enchaînez h/H (ou 1-6, 0) sans retaper <Leader> ; toute autre touche sort et s'exécute normalement.
+let g:prose_markdown_heading_repeat = 1
+```
+
+#### Raccourcis clavier (modes Normal, Visuel et Insertion)
+
+| Touche | Action | Modes |
+| :--- | :--- | :--- |
+| `<Leader>h` | Ajoute un `#` (`texte` → `# ` → `## ` … `###### `) et ouvre le sous-mode répétable (`h` : `+#`, `H` : `-#`, `1`–`6` : niveau, `0` : effacer). Avec `[count]` (`1<Leader>h`–`6<Leader>h`), fixe directement le niveau N ou revient en texte normal s'il est déjà au niveau N. | Normal, Visuel |
+| `<Leader>H` | Retire un `#` (`### ` → `## ` → `# ` → texte normal) et ouvre le sous-mode répétable. Avec `[count]`, retire `[count]` `#`. | Normal, Visuel |
+| `<C-g>h` / `<C-g>H` | Ajoute / retire un `#` sur la ligne courante sans quitter le mode Insertion ni déplacer le curseur hors du texte. | Insertion |
+
+- **Sous-mode répétable transitoire** : appuyez une seule fois sur `<Leader>h`, puis enchaînez directement `h`, `H`, `1`–`6` ou `0` (ex. `<Leader>hhh` → `###`, `<Leader>hhhhH` → `###`). Appuyer sur `<Esc>`/`<CR>` ou **n'importe quelle autre touche** (`<Down>`, `o`, `A`, `i`, `:`, etc.) quitte immédiatement le sous-mode et exécute cette touche normalement. Affectez `let g:prose_markdown_heading_repeat = 0` pour le désactiver.
+- **Mode Visuel intelligent** : lorsqu'une sélection visuelle contient déjà des titres, `<Leader>h` / `<Leader>H` ne décale que ces titres (en préservant les paragraphes normaux et les commentaires `#` dans les blocs de code clôturés, tout en mémorisant les lignes ciblées pendant la répétition afin qu'un retour arrière `H` puis `h` restaure les titres H1). Si la sélection ne contient aucun titre, `<Leader>h` (ou `[count]<Leader>h`) transforme les lignes non vides sélectionnées en titres.
 
 ## Feuille de route
 

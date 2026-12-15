@@ -24,6 +24,9 @@ technical, and literary Markdown writing in Vim. It provides:
 - Buffer-local visual-line prose navigation with Meta/Alt real-line motions.
 - Smart pipe table alignment/compaction with non-destructive visual truncation
   and full-cell floating popup preview.
+- Ergonomic Markdown ATX heading level controls (`<Leader>h` / `<Leader>H`,
+  `[count]` direct setting/toggling, Insert-mode `<C-g>h` / `<C-g>H`, and
+  code-block-aware Visual section shifting).
 
 ==============================================================================
 2. COMMANDS                                          *prose-markdown-commands*
@@ -121,6 +124,19 @@ Markdown Pipe Tables (Normal mode):
               outside tables)
   <S-Tab>     Jump to previous cell inside a table (preserves existing mapping
               outside tables)
+
+Heading Level Controls (Normal, Visual, and Insert modes):
+  <Leader>h   Add one `#` (capped at 6) and enter transient repeat mode (`h`,
+              `H`, `1`-`6`, `0`; any other key exits and runs normally). With
+              `[count]` (1-6), set heading level directly or toggle off if
+              already at that level. In Visual mode, shifts existing headings
+              when present (ignoring fenced code blocks), or promotes
+              non-blank lines otherwise
+  <Leader>H   Remove one `#` (and enter transient repeat mode), or remove
+              `[count]` `#`s. In Visual mode, shifts existing headings outside
+              fenced code blocks
+  <C-g>h      Add one `#` in Insert mode without leaving Insert mode
+  <C-g>H      Remove one `#` in Insert mode without leaving Insert mode
 
 ==============================================================================
 4. CONFIGURATION                                       *prose-markdown-config*
@@ -278,6 +294,40 @@ g:prose_markdown_table_syntax_enabled (default: 0)
     Markdown pipe tables (`ProseMarkdownTableHeader` in bold,
     `ProseMarkdownTablePipe`, `ProseMarkdownTableSeparator`,
     `ProseMarkdownTableAlign`) without catastrophic backtracking.
+
+Heading Level Controls ~
+
+                                            *'g:prose_markdown_heading_enabled'*
+g:prose_markdown_heading_enabled (default: 1)
+    Enable (1) or disable (0) buffer-local Markdown heading level keybindings.
+
+                                            *'g:prose_markdown_heading_inc_key'*
+g:prose_markdown_heading_inc_key (default: '<Leader>h')
+    Normal/Visual-mode keybinding to increase heading depth (`+1 '#'`) or set
+    and toggle exact level with `[count]`. Set to `''` to disable.
+
+                                            *'g:prose_markdown_heading_dec_key'*
+g:prose_markdown_heading_dec_key (default: '<Leader>H')
+    Normal/Visual-mode keybinding to decrease heading depth (`-1 '#'`, or
+    `-[count]` `#`s). Set to `''` to disable.
+
+                                           *'g:prose_markdown_heading_inc_ikey'*
+g:prose_markdown_heading_inc_ikey (default: '<C-g>h')
+    Insert-mode keybinding to increase heading depth (`+1 '#'`) without
+    leaving Insert mode. Set to `''` to disable.
+
+                                           *'g:prose_markdown_heading_dec_ikey'*
+g:prose_markdown_heading_dec_ikey (default: '<C-g>H')
+    Insert-mode keybinding to decrease heading depth (`-1 '#'`) without
+    leaving Insert mode. Set to `''` to disable.
+
+                                             *'g:prose_markdown_heading_repeat'*
+g:prose_markdown_heading_repeat (default: 1)
+    Enable (1) or disable (0) the transient repeatable submode after
+    `<Leader>h` / `<Leader>H` (when invoked without `[count]`). While active,
+    press `h` / `H` (or the base char of your custom mapping), `1`-`6`, or `0`
+    repeatedly without retyping `<Leader>`. Pressing `<Esc>`, `<CR>`, or any
+    other key exits immediately and executes that key normally.
 
 ==============================================================================
 5. STATUSLINE HELPERS                              *prose-markdown-statusline*

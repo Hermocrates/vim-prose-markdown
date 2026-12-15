@@ -18,6 +18,7 @@ MIT License (see `LICENSE`).
 - **Predictive Unicode math input mode**: buffer-local toggleable mode (`:MdMathToggle`) that converts French mathematical words and multi-word phrases into Unicode symbols (`∀`, `∃`, `∈`, `ℝ`, `∇⋅`, Greek and Hebrew letters, operators, relations) via a non-intrusive predictive popup, with instant `<Tab>` confirmation and automatic left-space stripping for binary/postfix operators.
 - **Visual-line prose navigation**: buffer-local `<Up>`, `<Down>`, `<Home>`, and `<End>` mappings navigate by wrapped visual lines (`gk`, `gj`, `g0`, `g$`) in Normal, Visual, and Insert modes (preserving completion popup navigation), while `Meta/Alt` (`<M-Up>`, `<M-Down>`, `<M-Home>`, `<M-End>`) preserves real-line navigation (`k`, `j`, `0`, `$`).
 - **Smart Markdown table alignment & visual truncation**: one-key toggle (`<Leader>t`) between aligned and compact pipe tables respecting GFM column alignments (left, right, centered), Unicode display widths, and window width budgets—overflowing cells are visually truncated with a red `▸`/`◂` indicator (never altering the Markdown file), navigated cell-by-cell with `<Tab>`/`<S-Tab>` (preserving user mappings outside tables), and previewed on demand in a floating popup via `<Leader>c` (dismissed with `<Esc>`, `<Leader>c`, or leaving the cell).
+- **Ergonomic heading level controls**: adjust Markdown ATX heading levels (`#`–`######`) with `<Leader>h` / `<Leader>H` (and `<C-g>h` / `<C-g>H` in Insert mode) while keeping cursor position and Insert mode intact—supports a transient repeatable submode (`<Leader>hhhH`, `1`–`6`, `0` without retyping `<Leader>`, with seamless key passthrough), direct `[count]` level setting/toggling (`1<Leader>h`–`6<Leader>h`), and bulk section shifting in Visual mode (ignoring prose and `#` comments inside fenced code blocks).
 
 ## Installation (Vundle)
 
@@ -233,6 +234,36 @@ let g:prose_markdown_table_syntax_enabled = 0
 - **GFM-safe visual truncation**: when an aligned table exceeds the available width, short columns keep their natural width and remaining width is shared across wide columns. Overflowing cells are hidden visually using Vim `Conceal` + virtual text (`ProseMarkdownTableTruncate`, red by default) without ever modifying the underlying Markdown file. Entering Insert mode temporarily reveals the raw cell for clean editing.
 - **On-demand full-cell popup & cell navigation**: press `<Leader>c` inside a table to toggle a floating popup showing the cell's full content (dismiss with `<Esc>`, `<Leader>c`, or by leaving the cell). Use `<Tab>` / `<S-Tab>` in Normal mode to jump between cells; outside tables, your existing `.vimrc` / plugin mappings on `<Tab>`, `<S-Tab>`, and `<Leader>c` are automatically preserved. (`balloonexpr` is also wired for mouse hover when `balloonevalterm`/`ballooneval` is enabled.)
 - **Syntax compatibility note**: Vim's built-in Markdown syntax works smoothly with aligned tables. Some third-party Markdown syntax plugins define a heavy multi-line `markdownTableHeader` regex that can cause noticeable lag on wide aligned separator rows; if detected, `vim-prose-markdown` prints a one-time warning.
+
+### 6. Heading Level Controls
+
+```vim
+" Enable/disable Markdown heading level keybindings (default: 1)
+let g:prose_markdown_heading_enabled = 1
+
+" Normal/Visual-mode keybindings to increase/decrease '#' depth ('' to disable)
+let g:prose_markdown_heading_inc_key = '<Leader>h'
+let g:prose_markdown_heading_dec_key = '<Leader>H'
+
+" Insert-mode keybindings to increase/decrease '#' depth ('' to disable)
+let g:prose_markdown_heading_inc_ikey = '<C-g>h'
+let g:prose_markdown_heading_dec_ikey = '<C-g>H'
+
+" Transient repeatable submode after <Leader>h / <Leader>H (default: 1)
+" Press h/H (or 1-6, 0) repeatedly without retyping <Leader>; any other key exits and runs normally.
+let g:prose_markdown_heading_repeat = 1
+```
+
+#### Keybindings (Normal, Visual, and Insert modes)
+
+| Key | Action | Modes |
+| :--- | :--- | :--- |
+| `<Leader>h` | Add one `#` (`text` → `# ` → `## ` … `###### `) and enter transient repeat mode (`h`: `+#`, `H`: `-#`, `1`–`6`: level, `0`: clear). With `[count]` (`1<Leader>h`–`6<Leader>h`), set level directly or toggle back to plain text if already at that level. | Normal, Visual |
+| `<Leader>H` | Remove one `#` (`### ` → `## ` → `# ` → plain text) and enter transient repeat mode. With `[count]`, remove `[count]` `#`s. | Normal, Visual |
+| `<C-g>h` / `<C-g>H` | Add / remove one `#` on the current line without leaving Insert mode or moving the cursor off your text. | Insert |
+
+- **Transient repeatable submode**: press `<Leader>h` once, then chain `h`, `H`, `1`–`6`, or `0` directly (e.g. `<Leader>hhh` → `###`, `<Leader>hhhhH` → `###`). Pressing `<Esc>`/`<CR>` or **any other key** (`<Down>`, `o`, `A`, `i`, `:`, etc.) exits immediately and executes that key normally. Set `g:prose_markdown_heading_repeat = 0` to disable.
+- **Smart Visual mode**: when a Visual selection already contains headings, `<Leader>h` / `<Leader>H` shifts only those headings (leaving prose paragraphs and `#` comments inside fenced code blocks untouched, and keeping the same target lines throughout a repeat session so `H` followed by `h` cleanly restores H1 headings). When the selection contains no headings, `<Leader>h` (or `[count]<Leader>h`) promotes non-blank selected lines into headings.
 
 ## Roadmap
 
