@@ -204,19 +204,29 @@ function! prose_markdown#refresh_folds() abort
   endif
 
   let l:view = winsaveview()
-  let l:currently_open = []
+  let l:total = line('$')
 
-  for l:lnum in range(1, line('$'))
-    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) == -1
+  " Snapshot unfolded lines before recomputing fold levels so line-count
+  " shifts (e.g. paragraph join/split or multi-line edits) never desync
+  " against the stale b:prose_md_fold_starts array.
+  let l:was_open = []
+  for l:lnum in range(1, l:total)
+    call add(l:was_open, foldclosed(l:lnum) == -1)
+  endfor
+
+  call prose_markdown#compute_folds()
+
+  let l:currently_open = []
+  for l:lnum in range(1, l:total)
+    if get(b:prose_md_fold_starts, l:lnum - 1, 0) && l:was_open[l:lnum - 1]
       call add(l:currently_open, s:get_line_signature(l:lnum))
     endif
   endfor
 
-  call prose_markdown#compute_folds()
   setlocal foldmethod=expr
   normal! zM
 
-  for l:lnum in range(1, line('$'))
+  for l:lnum in range(1, l:total)
     if get(b:prose_md_fold_starts, l:lnum - 1, 0) && foldclosed(l:lnum) != -1
       if index(l:currently_open, s:get_line_signature(l:lnum)) >= 0
         silent! execute l:lnum . 'foldopen'
